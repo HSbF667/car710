@@ -57,16 +57,16 @@ static void motorSetOne(const motorInfo_t *m, int16_t duty)
     int pwmValue = maxDuty - (percent * maxDuty / 100);
 
     if (duty > 0) {
-        /* 正转: IN1=恒高, IN2=反逻辑PWM */
-        ledc_set_duty(MOTOR_LEDC_MODE, m->chIn1, maxDuty);
-        ledc_update_duty(MOTOR_LEDC_MODE, m->chIn1);
-        ledc_set_duty(MOTOR_LEDC_MODE, m->chIn2, pwmValue);
-        ledc_update_duty(MOTOR_LEDC_MODE, m->chIn2);
-    } else if (duty < 0) {
-        /* 反转: IN1=反逻辑PWM, IN2=恒高 */
+        /* 前进: IN1=反逻辑PWM, IN2=恒高 */
         ledc_set_duty(MOTOR_LEDC_MODE, m->chIn1, pwmValue);
         ledc_update_duty(MOTOR_LEDC_MODE, m->chIn1);
         ledc_set_duty(MOTOR_LEDC_MODE, m->chIn2, maxDuty);
+        ledc_update_duty(MOTOR_LEDC_MODE, m->chIn2);
+    } else if (duty < 0) {
+        /* 后退: IN1=恒高, IN2=反逻辑PWM */
+        ledc_set_duty(MOTOR_LEDC_MODE, m->chIn1, maxDuty);
+        ledc_update_duty(MOTOR_LEDC_MODE, m->chIn1);
+        ledc_set_duty(MOTOR_LEDC_MODE, m->chIn2, pwmValue);
         ledc_update_duty(MOTOR_LEDC_MODE, m->chIn2);
     } else {
         /* 停止: 两路拉低 */
