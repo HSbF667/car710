@@ -71,3 +71,4 @@ idf.py flash monitor
 - settings.json 中的 openocd 配置已设为 `board/esp32-wrover.cfg`，若使用不同调试器请调整
 - 已移除 MicroPython 相关配置，本工程仅使用 C/ESP-IDF
 - `wayTrack/sdkconfig` 由 `idf.py` 自动生成，仅通过 `idf.py menuconfig` 修改
+- **Debug 串口输出**走 `fwrite(stdout)` VFS 路径（`/dev/console` → `/dev/uart/0`），与 `printf` 同通道，禁止使用 `uart_write_bytes`
