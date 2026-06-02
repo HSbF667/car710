@@ -20,7 +20,7 @@ void controlInit(void)
 void controlProcess(void)
 {
     int16_t leftPulses = 0, rightPulses = 0;
-    encoderReadAndClear(&leftPulses, &rightPulses);
+    encoderReadDelta(&leftPulses, &rightPulses);
 
     float jfData[2];
     jfData[0] = (float)leftPulses;

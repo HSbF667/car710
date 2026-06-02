@@ -5,6 +5,7 @@
 static const char *TAG = "encoder";
 
 static pcnt_unit_handle_t pcntUnitA, pcntUnitB;
+static int lastA, lastB;
 
 void encoderInit(void)
 {
@@ -40,22 +41,27 @@ void encoderInit(void)
 
     pcnt_unit_enable(pcntUnitA);
     pcnt_unit_enable(pcntUnitB);
-    pcnt_unit_clear_count(pcntUnitA);
-    pcnt_unit_clear_count(pcntUnitB);
     pcnt_unit_start(pcntUnitA);
     pcnt_unit_start(pcntUnitB);
 
-    ESP_LOGI(TAG, "init done");
+    int raw = 0;
+    pcnt_unit_get_count(pcntUnitA, &raw);
+    lastA = (int16_t)raw;
+    pcnt_unit_get_count(pcntUnitB, &raw);
+    lastB = (int16_t)raw;
+
+    ESP_LOGI(TAG, "init done, diff mode");
 }
 
-void encoderReadAndClear(int16_t *left, int16_t *right)
+void encoderReadDelta(int16_t *left, int16_t *right)
 {
-    int pulseA = 0, pulseB = 0;
-    pcnt_unit_get_count(pcntUnitA, &pulseA);
-    pcnt_unit_get_count(pcntUnitB, &pulseB);
-    pcnt_unit_clear_count(pcntUnitA);
-    pcnt_unit_clear_count(pcntUnitB);
-    /* 左轮前进=正, 右轮前进=负 */
-    *right = -(int16_t)pulseA;
-    *left  =  (int16_t)pulseB;
+    int raw = 0;
+
+    pcnt_unit_get_count(pcntUnitA, &raw);
+    *right = -(int16_t)((uint16_t)raw - (uint16_t)lastA);
+    lastA = raw;
+
+    pcnt_unit_get_count(pcntUnitB, &raw);
+    *left  =  (int16_t)((uint16_t)raw - (uint16_t)lastB);
+    lastB = raw;
 }
