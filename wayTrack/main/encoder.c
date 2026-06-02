@@ -13,7 +13,7 @@ void encoderInit(void)
         .low_limit = INT16_MIN,
         .high_limit = INT16_MAX,
         .intr_priority = 0,
-        .flags = { .accum_count = 0 },
+        .flags = { .accum_count = 1 },
     };
 
     pcnt_new_unit(&unitCfg, &pcntUnitA);
@@ -44,24 +44,21 @@ void encoderInit(void)
     pcnt_unit_start(pcntUnitA);
     pcnt_unit_start(pcntUnitB);
 
-    int raw = 0;
-    pcnt_unit_get_count(pcntUnitA, &raw);
-    lastA = (int16_t)raw;
-    pcnt_unit_get_count(pcntUnitB, &raw);
-    lastB = (int16_t)raw;
+    pcnt_unit_get_count(pcntUnitA, &lastA);
+    pcnt_unit_get_count(pcntUnitB, &lastB);
 
-    ESP_LOGI(TAG, "init done, diff mode");
+    ESP_LOGI(TAG, "init done, accum mode");
 }
 
 void encoderReadDelta(int16_t *left, int16_t *right)
 {
-    int raw = 0;
+    int count = 0;
 
-    pcnt_unit_get_count(pcntUnitA, &raw);
-    *right = -(int16_t)((uint16_t)raw - (uint16_t)lastA);
-    lastA = raw;
+    pcnt_unit_get_count(pcntUnitA, &count);
+    *right = -(int16_t)(count - lastA);
+    lastA = count;
 
-    pcnt_unit_get_count(pcntUnitB, &raw);
-    *left  =  (int16_t)((uint16_t)raw - (uint16_t)lastB);
-    lastB = raw;
+    pcnt_unit_get_count(pcntUnitB, &count);
+    *left  =  (int16_t)(count - lastB);
+    lastB = count;
 }
