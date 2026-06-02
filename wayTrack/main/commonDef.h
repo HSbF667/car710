@@ -26,6 +26,7 @@
 #define MOTOR_LEDC_MODE       LEDC_LOW_SPEED_MODE
 #define MOTOR_LEDC_DUTY_RES   LEDC_TIMER_10_BIT
 #define MOTOR_LEDC_FREQ       17000
+#define MOTOR_DUTY_MAX        80     /* 输出占空比上限(母线电压%), 反逻辑: 80%母线→20%PWM */
 
 /* ==================== LED ==================== */
 #define LED_GPIO              22
@@ -44,14 +45,14 @@
 #define MOTOR_RIGHT_ENABLE    0     /* 1=使能右轮闭环输出, 0=禁用 */
 
 #define PID_LEFT_KP          0.0f  /* 左轮增量PID Kp */
-#define PID_LEFT_KI          0.01f  /* 左轮增量PID Ki */
+#define PID_LEFT_KI          0.001f  /* 左轮增量PID Ki */
 #define PID_LEFT_KD          0.0f  /* 左轮增量PID Kd */
-#define PID_LEFT_TARGET      0.0f  /* 左轮目标速度(脉冲/2ms) */
+#define PID_LEFT_TARGET      50.0f  /* 左轮目标速度(脉冲/2ms) */
 
 #define PID_RIGHT_KP         0.0f  /* 右轮增量PID Kp */
 #define PID_RIGHT_KI         0.0f  /* 右轮增量PID Ki */
 #define PID_RIGHT_KD         0.0f  /* 右轮增量PID Kd */
-#define PID_RIGHT_TARGET     0.0f  /* 右轮目标速度(脉冲/2ms) */
+#define PID_RIGHT_TARGET     50.0f  /* 右轮目标速度(脉冲/2ms) */
 
 #define CTRL_STARTUP_DELAY   1000   /* 启动等待周期数 (2ms × 1000 = 2000ms) */
 

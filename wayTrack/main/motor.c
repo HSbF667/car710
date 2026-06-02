@@ -53,17 +53,18 @@ void motorInit(void)
 
 static void motorSetOne(const motorInfo_t *m, int16_t duty)
 {
-    int absDuty = range(absVal(duty), 0, maxDuty);
+    int percent = range(absVal(duty), 0, MOTOR_DUTY_MAX);
+    int pwmValue = maxDuty - (percent * maxDuty / 100);
 
     if (duty > 0) {
-        /* 正转: IN1=高电平, IN2=PWM调速 */
+        /* 正转: IN1=恒高, IN2=反逻辑PWM */
         ledc_set_duty(MOTOR_LEDC_MODE, m->chIn1, maxDuty);
         ledc_update_duty(MOTOR_LEDC_MODE, m->chIn1);
-        ledc_set_duty(MOTOR_LEDC_MODE, m->chIn2, absDuty);
+        ledc_set_duty(MOTOR_LEDC_MODE, m->chIn2, pwmValue);
         ledc_update_duty(MOTOR_LEDC_MODE, m->chIn2);
     } else if (duty < 0) {
-        /* 反转: IN1=PWM调速, IN2=高电平 */
-        ledc_set_duty(MOTOR_LEDC_MODE, m->chIn1, absDuty);
+        /* 反转: IN1=反逻辑PWM, IN2=恒高 */
+        ledc_set_duty(MOTOR_LEDC_MODE, m->chIn1, pwmValue);
         ledc_update_duty(MOTOR_LEDC_MODE, m->chIn1);
         ledc_set_duty(MOTOR_LEDC_MODE, m->chIn2, maxDuty);
         ledc_update_duty(MOTOR_LEDC_MODE, m->chIn2);

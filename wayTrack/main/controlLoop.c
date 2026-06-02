@@ -69,21 +69,20 @@ void controlProcess(void)
     float leftSpeed = lpfLeft.filteredValue;
     float rightSpeed = lpfRight.filteredValue;
 
-    int maxDuty = (1 << MOTOR_LEDC_DUTY_RES) - 1;
     int16_t leftDuty = 0, rightDuty = 0;
 
-    if (++startupTick >= CTRL_STARTUP_DELAY) {
-        ctrlActive = true;
-    }
+    ctrlActive = (++startupTick >= CTRL_STARTUP_DELAY);
 
     if (ctrlActive) {
 #if MOTOR_LEFT_ENABLE
         pidProcess(&pidLeft, leftSpeed);
-        leftDuty = (int16_t)range(pidLeft.controlValue, -maxDuty, maxDuty);
+        pidLeft.controlValue = range(pidLeft.controlValue, -MOTOR_DUTY_MAX, MOTOR_DUTY_MAX);
+        leftDuty = (int16_t)pidLeft.controlValue;
 #endif
 #if MOTOR_RIGHT_ENABLE
         pidProcess(&pidRight, rightSpeed);
-        rightDuty = (int16_t)range(pidRight.controlValue, -maxDuty, maxDuty);
+        pidRight.controlValue = range(pidRight.controlValue, -MOTOR_DUTY_MAX, MOTOR_DUTY_MAX);
+        rightDuty = (int16_t)pidRight.controlValue;
 #endif
     }
 
