@@ -39,6 +39,12 @@
 #define ENC_SPIKE_LIMIT      100   /* 相邻两次读数差超过此值视为尖峰 */
 #define ENC_LPF_ALPHA        0.1f  /* 一阶低通滤波系数 (0~1, 越小越平滑) */
 
+/* ==================== PID控制 ==================== */
+#define PID_LEFT_KP          0.5f  /* 左轮增量PID Kp */
+#define PID_LEFT_KI          0.1f  /* 左轮增量PID Ki */
+#define PID_LEFT_KD          0.0f  /* 左轮增量PID Kd */
+#define PID_LEFT_TARGET      0.0f  /* 左轮目标速度(脉冲/2ms) */
+
 /* ==================== 误差计算 ==================== */
 #define TRACK_ERROR_MIN       (-1000)
 #define TRACK_ERROR_MAX       (+1000)
