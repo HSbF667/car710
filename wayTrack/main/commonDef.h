@@ -15,11 +15,12 @@
 #define TRACK_PIN_4           35
 #define TRACK_PIN_5           34
 
-/* ==================== 电机(LEDC PWM) ==================== */
-#define MOTOR_A_IN1           15
-#define MOTOR_A_IN2           13
-#define MOTOR_B_IN1           25
-#define MOTOR_B_IN2           14
+/* ==================== 电机(1路方向GPIO + 1路速度PWM) ==================== */
+/* 控制: IN1=方向(1正0反), IN2=速度PWM, 停=IN1低+IN2零 */
+#define MOTOR_A_IN1           15    /* 方向 */
+#define MOTOR_A_IN2           13    /* 速度PWM */
+#define MOTOR_B_IN1           25    /* 方向 */
+#define MOTOR_B_IN2           14    /* 速度PWM */
 
 #define MOTOR_LEDC_TIMER      LEDC_TIMER_0
 #define MOTOR_LEDC_MODE       LEDC_LOW_SPEED_MODE
