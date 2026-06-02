@@ -63,7 +63,7 @@ static void ledBreatheTask(void *arg)
 static void controlTask(void *arg)
 {
     TickType_t lastWake = xTaskGetTickCount();
-    const TickType_t period = pdMS_TO_TICKS(1);
+    const TickType_t period = pdMS_TO_TICKS(2);
 
     while (1) {
         controlProcess();

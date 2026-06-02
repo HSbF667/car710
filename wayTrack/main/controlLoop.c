@@ -7,6 +7,8 @@
 
 static const char *TAG = "control";
 
+static int16_t prevLeft, prevRight;
+
 void controlInit(void)
 {
     trackInit();
@@ -14,17 +16,30 @@ void controlInit(void)
     encoderInit();
     debugInit();
     motorStop();
-    ESP_LOGI(TAG, "init done, encoder test 10ms");
+    prevLeft = 0;
+    prevRight = 0;
+    ESP_LOGI(TAG, "init done, encoder test 2ms");
 }
 
 void controlProcess(void)
 {
-    int16_t leftPulses = 0, rightPulses = 0;
-    encoderReadAndClear(&leftPulses, &rightPulses);
+    int16_t left = 0, right = 0;
+    encoderReadAndClear(&left, &right);
+
+    if (absVal(left - prevLeft) > ENC_SPIKE_LIMIT) {
+        left = prevLeft;
+    } else {
+        prevLeft = left;
+    }
+    if (absVal(right - prevRight) > ENC_SPIKE_LIMIT) {
+        right = prevRight;
+    } else {
+        prevRight = right;
+    }
 
     float jfData[2];
-    jfData[0] = (float)leftPulses;
-    jfData[1] = (float)rightPulses;
+    jfData[0] = (float)left;
+    jfData[1] = (float)right;
     debugSendFrame(jfData, 2);
 
     /* 待Hecate填入: trackCalcError + PID + motorSet */
