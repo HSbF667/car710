@@ -69,9 +69,11 @@ void trackSensorInit(TrackSensor *sensor)
 
 void trackSensorProcess(TrackSensor *sensor, const uint16_t values[TRACK_CHANNEL_COUNT])
 {
+    sensor->bits = 0;
     for (int i = 0; i < TRACK_CHANNEL_COUNT; i++) {
         schmittProcess(&sensor->ch[i], (float)values[i]);
         sensor->state[i] = sensor->ch[i].outputState;
+        sensor->bits |= (uint8_t)(sensor->state[i] ? 1 : 0) << (TRACK_CHANNEL_COUNT - 1 - i);
     }
 }
 

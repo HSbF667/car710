@@ -44,15 +44,11 @@ static TrackSensor  sensor;
 static uint16_t     trackValues[TRACK_CHANNEL_COUNT];
 static uint32_t     startupTick;
 
-/* 光电管5位状态 → 差速值. 位图: [s0][s1][s2][s3][s4] (1=黑/在线)
+/* 光电管5位状态位图 → 差速值. bits: [s0][s1][s2][s3][s4] (1=黑/在线)
  * 全0及未枚举状态 → 沿用上一次已知状态的差速, 直到回到已知状态 */
-static int16_t trackSpeedFromState(const uint8_t state[TRACK_CHANNEL_COUNT])
+static int16_t trackSpeedFromState(uint8_t bits)
 {
     static int16_t lastDiff = 0;
-    uint8_t bits = 0;
-    for (int i = 0; i < TRACK_CHANNEL_COUNT; i++)
-        bits |= (uint8_t)(state[i] ? 1 : 0) << (4 - i);
-
     switch (bits) {
         case 0b00100: return lastDiff = TRACK_DIFF_CENTER;
         case 0b01100: return lastDiff = TRACK_DIFF_LEFT_SLIGHT;
@@ -139,7 +135,7 @@ void controlProcess(void)
         wheelMeasure(&wheels[i], raw[i]);
 
     /* 3. 循迹差速 → 左右轮 PID 目标转速 (脉冲/2ms) */
-    int16_t diff = trackSpeedFromState(sensor.state);
+    int16_t diff = trackSpeedFromState(sensor.bits);
     float target[WHEEL_COUNT];
     target[WHEEL_LEFT]  = (float)(TRACK_BASE_SPEED + diff / 2);
     target[WHEEL_RIGHT] = (float)(TRACK_BASE_SPEED - diff / 2);

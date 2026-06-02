@@ -16,6 +16,7 @@ typedef struct
 {
     SchmittTrigger ch[TRACK_CHANNEL_COUNT];
     uint8_t state[TRACK_CHANNEL_COUNT];
+    uint8_t bits;  /* 5路状态打包位图 [s0..s4], MSB对齐 bit4: 1=黑/在线 */
 } TrackSensor;
 
 void trackInit(void);
