@@ -5,7 +5,6 @@
 static const char *TAG = "encoder";
 
 static pcnt_unit_handle_t pcntUnitA, pcntUnitB;
-static int lastA, lastB;
 
 void encoderInit(void)
 {
@@ -13,7 +12,7 @@ void encoderInit(void)
         .low_limit = INT16_MIN,
         .high_limit = INT16_MAX,
         .intr_priority = 0,
-        .flags = { .accum_count = 1 },
+        .flags = { .accum_count = 0 },
     };
 
     pcnt_new_unit(&unitCfg, &pcntUnitA);
@@ -41,24 +40,21 @@ void encoderInit(void)
 
     pcnt_unit_enable(pcntUnitA);
     pcnt_unit_enable(pcntUnitB);
+    pcnt_unit_clear_count(pcntUnitA);
+    pcnt_unit_clear_count(pcntUnitB);
     pcnt_unit_start(pcntUnitA);
     pcnt_unit_start(pcntUnitB);
 
-    pcnt_unit_get_count(pcntUnitA, &lastA);
-    pcnt_unit_get_count(pcntUnitB, &lastB);
-
-    ESP_LOGI(TAG, "init done, accum mode");
+    ESP_LOGI(TAG, "init done");
 }
 
-void encoderReadDelta(int16_t *left, int16_t *right)
+void encoderReadAndClear(int16_t *left, int16_t *right)
 {
-    int count = 0;
-
-    pcnt_unit_get_count(pcntUnitA, &count);
-    *right = -(int16_t)(count - lastA);
-    lastA = count;
-
-    pcnt_unit_get_count(pcntUnitB, &count);
-    *left  =  (int16_t)(count - lastB);
-    lastB = count;
+    int pulseA = 0, pulseB = 0;
+    pcnt_unit_get_count(pcntUnitA, &pulseA);
+    pcnt_unit_get_count(pcntUnitB, &pulseB);
+    pcnt_unit_clear_count(pcntUnitA);
+    pcnt_unit_clear_count(pcntUnitB);
+    *right = -(int16_t)pulseA;
+    *left  =  (int16_t)pulseB;
 }
