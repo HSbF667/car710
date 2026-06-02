@@ -9,7 +9,13 @@
 
 static const char *TAG = "control";
 
+#if MOTOR_LEFT_ENABLE
 static PID pidLeft;
+#endif
+#if MOTOR_RIGHT_ENABLE
+static PID pidRight;
+#endif
+
 static LowPassFilterData lpfLeft, lpfRight;
 static int16_t prevLeft, prevRight;
 
@@ -21,14 +27,19 @@ void controlInit(void)
     debugInit();
     motorStop();
 
+#if MOTOR_LEFT_ENABLE
     pidInit(&pidLeft, 0, PID_LEFT_TARGET, PID_LEFT_KP, PID_LEFT_KI, PID_LEFT_KD);
+#endif
+#if MOTOR_RIGHT_ENABLE
+    pidInit(&pidRight, 0, PID_RIGHT_TARGET, PID_RIGHT_KP, PID_RIGHT_KI, PID_RIGHT_KD);
+#endif
 
     lowPassFilterInit(&lpfLeft, ENC_LPF_ALPHA);
     lowPassFilterInit(&lpfRight, ENC_LPF_ALPHA);
     prevLeft = 0;
     prevRight = 0;
 
-    ESP_LOGI(TAG, "init done, PID closed-loop, 2ms");
+    ESP_LOGI(TAG, "init done, L=%d R=%d", MOTOR_LEFT_ENABLE, MOTOR_RIGHT_ENABLE);
 }
 
 void controlProcess(void)
@@ -53,18 +64,26 @@ void controlProcess(void)
     float leftSpeed = lpfLeft.filteredValue;
     float rightSpeed = lpfRight.filteredValue;
 
-    /* 增量式PID, 仅左轮闭环 */
-    pidProcess(&pidLeft, leftSpeed);
-
     int maxDuty = (1 << MOTOR_LEDC_DUTY_RES) - 1;
-    int16_t leftDuty = (int16_t)range(pidLeft.controlValue, -maxDuty, maxDuty);
-    motorSet(leftDuty, 0);
+    int16_t leftDuty = 0, rightDuty = 0;
 
-    float jfData[3];
+#if MOTOR_LEFT_ENABLE
+    pidProcess(&pidLeft, leftSpeed);
+    leftDuty = (int16_t)range(pidLeft.controlValue, -maxDuty, maxDuty);
+#endif
+#if MOTOR_RIGHT_ENABLE
+    pidProcess(&pidRight, rightSpeed);
+    rightDuty = (int16_t)range(pidRight.controlValue, -maxDuty, maxDuty);
+#endif
+
+    motorSet(leftDuty, rightDuty);
+
+    float jfData[4];
     jfData[0] = leftSpeed;
-    jfData[1] = pidLeft.controlValue;
+    jfData[1] = leftDuty;
     jfData[2] = rightSpeed;
-    debugSendFrame(jfData, 3);
+    jfData[3] = rightDuty;
+    debugSendFrame(jfData, 4);
 
-    /* 待Hecate填入: trackCalcError + 右轮PID */
+    /* 待Hecate填入: trackCalcError + 循迹PID */
 }

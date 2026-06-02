@@ -40,10 +40,18 @@
 #define ENC_LPF_ALPHA        0.1f  /* 一阶低通滤波系数 (0~1, 越小越平滑) */
 
 /* ==================== PID控制 ==================== */
-#define PID_LEFT_KP          0.5f  /* 左轮增量PID Kp */
+#define MOTOR_LEFT_ENABLE     1     /* 1=使能左轮闭环输出, 0=禁用 */
+#define MOTOR_RIGHT_ENABLE    0     /* 1=使能右轮闭环输出, 0=禁用 */
+
+#define PID_LEFT_KP          0.0f  /* 左轮增量PID Kp */
 #define PID_LEFT_KI          0.1f  /* 左轮增量PID Ki */
 #define PID_LEFT_KD          0.0f  /* 左轮增量PID Kd */
 #define PID_LEFT_TARGET      0.0f  /* 左轮目标速度(脉冲/2ms) */
+
+#define PID_RIGHT_KP         0.0f  /* 右轮增量PID Kp */
+#define PID_RIGHT_KI         0.1f  /* 右轮增量PID Ki */
+#define PID_RIGHT_KD         0.0f  /* 右轮增量PID Kd */
+#define PID_RIGHT_TARGET     0.0f  /* 右轮目标速度(脉冲/2ms) */
 
 /* ==================== 误差计算 ==================== */
 #define TRACK_ERROR_MIN       (-1000)
