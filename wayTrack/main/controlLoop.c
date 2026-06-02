@@ -109,8 +109,8 @@ void controlProcess(void)
     float jfData[9];
     for (int i = 0; i < TRACK_CHANNEL_COUNT; i++)
         jfData[i] = (float)sensor.state[i];   /* 5路施密特数字量 */
-    jfData[5] = (float)leftDuty;              /* 左轮PWM输出 */
-    jfData[6] = (float)rightDuty;             /* 右轮PWM输出 */
+    jfData[5] = leftTarget;                   /* 左轮PID目标转速 */
+    jfData[6] = rightTarget;                  /* 右轮PID目标转速 */
     jfData[7] = lpfLeft.filteredValue;        /* 左轮实际速度 */
     jfData[8] = lpfRight.filteredValue;       /* 右轮实际速度 */
     debugSendFrame(jfData, 9);
