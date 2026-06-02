@@ -55,6 +55,7 @@ void encoderReadAndClear(int16_t *left, int16_t *right)
     pcnt_unit_get_count(pcntUnitB, &pulseB);
     pcnt_unit_clear_count(pcntUnitA);
     pcnt_unit_clear_count(pcntUnitB);
-    *right = (int16_t)pulseA;
-    *left  = (int16_t)pulseB;
+    /* 左轮前进=正, 右轮前进=负 */
+    *right = -(int16_t)pulseA;
+    *left  =  (int16_t)pulseB;
 }
