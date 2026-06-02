@@ -23,22 +23,23 @@ static int16_t prevLeft, prevRight;
 static uint32_t startupTick;
 
 /* 光电管5位状态 → 差速值. 位图: [s0][s1][s2][s3][s4] (1=黑/在线)
- * 全0及未枚举状态 → 直行(DIFF=0) */
+ * 全0及未枚举状态 → 沿用上一次已知状态的差速, 直到回到已知状态 */
 static int16_t trackSpeedFromState(const uint8_t state[TRACK_CHANNEL_COUNT])
 {
+    static int16_t lastDiff = 0;
     uint8_t bits = 0;
     for (int i = 0; i < TRACK_CHANNEL_COUNT; i++)
         bits |= (uint8_t)(state[i] ? 1 : 0) << (4 - i);
 
     switch (bits) {
-        case 0b00100: return TRACK_DIFF_CENTER;
-        case 0b01100: return TRACK_DIFF_LEFT_SLIGHT;
-        case 0b01000: return TRACK_DIFF_LEFT;
-        case 0b10000: return TRACK_DIFF_LEFT_FAR;
-        case 0b00110: return TRACK_DIFF_RIGHT_SLIGHT;
-        case 0b00010: return TRACK_DIFF_RIGHT;
-        case 0b00001: return TRACK_DIFF_RIGHT_FAR;
-        default: return 0;
+        case 0b00100: return lastDiff = TRACK_DIFF_CENTER;
+        case 0b01100: return lastDiff = TRACK_DIFF_LEFT_SLIGHT;
+        case 0b01000: return lastDiff = TRACK_DIFF_LEFT;
+        case 0b10000: return lastDiff = TRACK_DIFF_LEFT_FAR;
+        case 0b00110: return lastDiff = TRACK_DIFF_RIGHT_SLIGHT;
+        case 0b00010: return lastDiff = TRACK_DIFF_RIGHT;
+        case 0b00001: return lastDiff = TRACK_DIFF_RIGHT_FAR;
+        default: return lastDiff;
     }
 }
 
