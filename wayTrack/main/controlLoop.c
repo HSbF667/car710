@@ -108,12 +108,12 @@ void controlProcess(void)
 
     motorSet(leftDuty, rightDuty);
 
-    float jfData[10];
-    for (int i = 0; i < TRACK_CHANNEL_COUNT; i++) {
-        jfData[i]      = (float)trackValues[i];  /* 原始ADC值 */
-        jfData[i + 5]  = (float)sensor.state[i]; /* 施密特数字量 */
-    }
-    debugSendFrame(jfData, 10);
+    float jfData[7];
+    for (int i = 0; i < TRACK_CHANNEL_COUNT; i++)
+        jfData[i] = (float)sensor.state[i];   /* 5路施密特数字量 */
+    jfData[5] = (float)leftDuty;              /* 左轮target */
+    jfData[6] = (float)rightDuty;             /* 右轮target */
+    debugSendFrame(jfData, 7);
 }
 
 void controlSetSpeed(float leftTarget, float rightTarget)
