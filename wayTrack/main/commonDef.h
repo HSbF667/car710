@@ -6,6 +6,8 @@
 /* ==================== 光电管(ADC) ==================== */
 #define TRACK_CHANNEL_COUNT   5
 #define TRACK_ADC_UNIT        ADC_UNIT_1
+#define TRACK_ADC_ATTEN       ADC_ATTEN_DB_12
+#define TRACK_ADC_BITWIDTH    ADC_BITWIDTH_12
 
 #define TRACK_PIN_1           27
 #define TRACK_PIN_2           33
@@ -35,5 +37,8 @@
 /* ==================== 数学宏 ==================== */
 #define range(x, min, max)    ((x) < (min) ? (min) : ((x) > (max) ? (max) : (x)))
 #define absVal(x)             ((x) < 0 ? -(x) : (x))
+
+/* ==================== Debug ==================== */
+#define DEBUG_SEND_INTERVAL   10    /* 每N次controlProcess发送一次 (10ms × 10 = 100ms) */
 
 #endif /* _COMMON_DEF_H_ */

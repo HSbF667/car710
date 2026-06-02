@@ -7,12 +7,14 @@
 static const char *TAG = "control";
 
 static uint16_t trackValues[TRACK_CHANNEL_COUNT];
+static uint32_t tick;
 
 void controlInit(void)
 {
     trackInit();
     motorInit();
     debugInit();
+    tick = 0;
     ESP_LOGI(TAG, "init done");
 }
 
@@ -20,15 +22,10 @@ void controlProcess(void)
 {
     trackReadAll(trackValues);
 
-    int16_t error = trackCalcError(trackValues);
+    /* 每10×10ms=100ms发送一次原始值到上位机 */
+    if (++tick % DEBUG_SEND_INTERVAL == 0) {
+        debugSendRaw(trackValues, TRACK_CHANNEL_COUNT);
+    }
 
-    /* 待Hecate填入: PID控制器 */
-    int maxDuty = (1 << MOTOR_LEDC_DUTY_RES) - 1;
-    int16_t baseSpeed = maxDuty / 10;
-    int16_t leftSpeed  = baseSpeed - error / 10;
-    int16_t rightSpeed = baseSpeed + error / 10;
-
-    motorSet(leftSpeed, rightSpeed);
-
-    /* 待Hecate填入: debug帧输出 */
+    /* 待Hecate填入: trackCalcError + PID + motorSet */
 }

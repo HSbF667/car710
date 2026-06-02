@@ -7,6 +7,8 @@ void debugInit(void);
 
 void debugLog(const char *fmt, ...);
 
+void debugSendRaw(const uint16_t *values, uint8_t count);
+
 void debugSendFrame(const char *label, const float *data, uint8_t count);
 
 #endif /* _DEBUG_H_ */
