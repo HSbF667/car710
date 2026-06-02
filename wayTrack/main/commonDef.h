@@ -2,6 +2,7 @@
 #define _COMMON_DEF_H_
 
 #include <stdint.h>
+#include "hal/ledc_types.h"
 
 /* ==================== 光电管(ADC) ==================== */
 #define TRACK_CHANNEL_COUNT   5
