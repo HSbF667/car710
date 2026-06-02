@@ -72,8 +72,6 @@
 #define TRACK_DIFF_RIGHT_SLIGHT   10    /* 00110 偏右(轻度) */
 #define TRACK_DIFF_RIGHT          20    /* 00010 偏右 */
 #define TRACK_DIFF_RIGHT_FAR      30    /* 00001 偏右(极限) */
-#define TRACK_DIFF_LOST           35    /* 00000 丢线(前态为边缘10000/00001), 大幅差速猛转 */
-#define TRACK_DIFF_LOST_NEAR      15    /* 00000 丢线(前态为普通偏移01100/01000/00110/00010), 小幅差速 */
 
 /* ==================== 数学宏 ==================== */
 #define range(x, min, max)    ((x) < (min) ? (min) : ((x) > (max) ? (max) : (x)))

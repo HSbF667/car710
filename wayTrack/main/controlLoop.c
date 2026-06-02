@@ -22,28 +22,13 @@ static LowPassFilterData lpfLeft, lpfRight;
 static int16_t prevLeft, prevRight;
 static uint32_t startupTick;
 
-/* 丢线方向: 全0时用最后一次有值侧决定转向 */
-typedef enum {
-    TRACK_SIDE_NONE  = 0,
-    TRACK_SIDE_LEFT  = 1,
-    TRACK_SIDE_RIGHT = 2,
-} TrackSide;
-static TrackSide s_lastSide;
-static uint8_t   s_prevBits;   /* 上一帧非零状态, 用于全零时判断丢线强度 */
-
-/* 光电管5位状态 → 差速值. 位图: [s0][s1][s2][s3][s4] (1=黑/在线) */
+/* 光电管5位状态 → 差速值. 位图: [s0][s1][s2][s3][s4] (1=黑/在线)
+ * 全0及未枚举状态 → 直行(DIFF=0) */
 static int16_t trackSpeedFromState(const uint8_t state[TRACK_CHANNEL_COUNT])
 {
     uint8_t bits = 0;
     for (int i = 0; i < TRACK_CHANNEL_COUNT; i++)
         bits |= (uint8_t)(state[i] ? 1 : 0) << (4 - i);
-
-    if (bits != 0) {
-        bits & 0x18 ? (s_lastSide = TRACK_SIDE_LEFT)  :
-        bits & 0x03 ? (s_lastSide = TRACK_SIDE_RIGHT) :
-        (void)0;
-        s_prevBits = bits;
-    }
 
     switch (bits) {
         case 0b00100: return TRACK_DIFF_CENTER;
@@ -53,13 +38,6 @@ static int16_t trackSpeedFromState(const uint8_t state[TRACK_CHANNEL_COUNT])
         case 0b00110: return TRACK_DIFF_RIGHT_SLIGHT;
         case 0b00010: return TRACK_DIFF_RIGHT;
         case 0b00001: return TRACK_DIFF_RIGHT_FAR;
-        case 0b00000: {
-            int16_t mag = (s_prevBits == 0b10000 || s_prevBits == 0b00001)
-                ? TRACK_DIFF_LOST : TRACK_DIFF_LOST_NEAR;
-            return s_lastSide == TRACK_SIDE_LEFT  ? -mag
-                 : s_lastSide == TRACK_SIDE_RIGHT ? +mag
-                 : 0;
-        }
         default: return 0;
     }
 }
