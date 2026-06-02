@@ -11,8 +11,6 @@
 
 void debugInit(void);
 
-void debugLog(const char *fmt, ...);
-
 /**
  * @brief JustFloat格式发送float数组 (二进制, NaN终止符)
  * @param data   float数组指针

@@ -26,6 +26,4 @@ void trackSensorProcess(TrackSensor *sensor, const uint16_t values[TRACK_CHANNEL
 
 void trackReadAll(uint16_t values[TRACK_CHANNEL_COUNT]);
 
-bool trackOnLine(const uint16_t values[TRACK_CHANNEL_COUNT], uint16_t threshold);
-
 #endif /* WAYTRACK_TRACK_H_ */
