@@ -82,7 +82,7 @@ void controlProcess(void)
 #if MOTOR_RIGHT_ENABLE
         pidProcess(&pidRight, rightSpeed);
         pidRight.controlValue = range(pidRight.controlValue, -MOTOR_DUTY_MAX, MOTOR_DUTY_MAX);
-        rightDuty = (int16_t)pidRight.controlValue;
+        rightDuty = -(int16_t)pidRight.controlValue;
 #endif
     }
 
