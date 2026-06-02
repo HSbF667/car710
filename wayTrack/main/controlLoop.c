@@ -7,39 +7,25 @@
 
 static const char *TAG = "control";
 
-static uint16_t trackValues[TRACK_CHANNEL_COUNT];
-static int32_t encAccum;
-static uint32_t tick;
-
 void controlInit(void)
 {
     trackInit();
     motorInit();
     encoderInit();
     debugInit();
-    tick = 0;
-    encAccum = 0;
     motorStop();
-    ESP_LOGI(TAG, "init done, encoder test mode");
+    ESP_LOGI(TAG, "init done, encoder test 10ms");
 }
 
 void controlProcess(void)
 {
-    encAccum += encoderReadAndClear();
+    int16_t leftPulses = 0, rightPulses = 0;
+    encoderReadAndClear(&leftPulses, &rightPulses);
 
-    trackReadAll(trackValues);
-
-    if (++tick >= DEBUG_SEND_INTERVAL) {
-        float jfData[TRACK_CHANNEL_COUNT + 1];
-        jfData[0] = (float)encAccum;
-        for (int i = 0; i < TRACK_CHANNEL_COUNT; i++) {
-            jfData[1 + i] = (float)trackValues[i];
-        }
-        debugSendFrame(jfData, TRACK_CHANNEL_COUNT + 1);
-
-        tick = 0;
-        encAccum = 0;
-    }
+    float jfData[2];
+    jfData[0] = (float)leftPulses;
+    jfData[1] = (float)rightPulses;
+    debugSendFrame(jfData, 2);
 
     /* 待Hecate填入: trackCalcError + PID + motorSet */
 }

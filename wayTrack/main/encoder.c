@@ -48,12 +48,13 @@ void encoderInit(void)
     ESP_LOGI(TAG, "init done");
 }
 
-int16_t encoderReadAndClear(void)
+int16_t encoderReadAndClear(int16_t *left, int16_t *right)
 {
     int pulseA = 0, pulseB = 0;
     pcnt_unit_get_count(pcntUnitA, &pulseA);
     pcnt_unit_get_count(pcntUnitB, &pulseB);
     pcnt_unit_clear_count(pcntUnitA);
     pcnt_unit_clear_count(pcntUnitB);
-    return (int16_t)(pulseA + pulseB);
+    *right = (int16_t)pulseA;
+    *left  = (int16_t)pulseB;
 }
