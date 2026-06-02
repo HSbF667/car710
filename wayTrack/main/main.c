@@ -91,7 +91,7 @@ void app_main(void)
     ESP_LOGI(TAG, "start, duty=%d/%d", speed, max_duty);
 
     while (1) {
-        ESP_LOGI(TAG, forward ? "forward" : "reverse");
+        ESP_LOGI(TAG, "%s", forward ? "forward" : "reverse");
         motor_set(&motor_a, forward ? speed : -speed);
         motor_set(&motor_b, forward ? speed : -speed);
         vTaskDelay(pdMS_TO_TICKS(5000));
