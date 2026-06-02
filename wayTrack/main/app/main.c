@@ -8,36 +8,12 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "driver/ledc.h"
-#include "driver/gpio.h"
 #include "esp_log.h"
 #include "commonDef.h"
+#include "motor.h"
 #include "controlLoop.h"
 
 static const char *TAG = "main";
-
-static const int motorGpios[] = {
-    MOTOR_A_IN1, MOTOR_A_IN2,
-    MOTOR_B_IN1, MOTOR_B_IN2,
-};
-
-static void motorPinLock(void)
-{
-    gpio_config_t cfg = {
-        .pin_bit_mask = 0,
-        .mode = GPIO_MODE_OUTPUT,
-        .pull_down_en = GPIO_PULLDOWN_DISABLE,
-        .pull_up_en = GPIO_PULLUP_DISABLE,
-        .intr_type = GPIO_INTR_DISABLE,
-    };
-    for (int i = 0; i < sizeof(motorGpios) / sizeof(motorGpios[0]); i++) {
-        cfg.pin_bit_mask |= (1ULL << motorGpios[i]);
-    }
-    gpio_config(&cfg);
-
-    for (int i = 0; i < sizeof(motorGpios) / sizeof(motorGpios[0]); i++) {
-        gpio_set_level(motorGpios[i], 0);
-    }
-}
 
 static void ledBreatheTask(void *arg)
 {
@@ -79,7 +55,7 @@ static void controlTask(void *arg)
 
 void app_main(void)
 {
-    motorPinLock();
+    motorSafeLock();
 
     ESP_LOGI(TAG, "wayTrack starting");
 

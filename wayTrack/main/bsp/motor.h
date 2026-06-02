@@ -12,6 +12,12 @@
 
 void motorInit(void);
 
+/**
+ * @brief 上电安全锁存: 把4路H桥引脚配为输出并拉低, 防止 LEDC 配置前电机乱转
+ * @note  应在系统最早期(LEDC/其他初始化之前)调用
+ */
+void motorSafeLock(void);
+
 void motorSet(int16_t left, int16_t right);
 
 void motorStop(void);

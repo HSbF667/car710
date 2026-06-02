@@ -6,11 +6,34 @@
  */
 #include "motor.h"
 #include "driver/ledc.h"
+#include "driver/gpio.h"
 #include "esp_log.h"
 
 static const char *TAG = "motor";
 
 static int maxDuty;
+
+/* 4路H桥引脚, 用于上电安全锁存 */
+static const int motorPins[4] = {
+    MOTOR_A_IN1, MOTOR_A_IN2, MOTOR_B_IN1, MOTOR_B_IN2,
+};
+
+void motorSafeLock(void)
+{
+    gpio_config_t cfg = {
+        .pin_bit_mask = 0,
+        .mode = GPIO_MODE_OUTPUT,
+        .pull_down_en = GPIO_PULLDOWN_DISABLE,
+        .pull_up_en = GPIO_PULLUP_DISABLE,
+        .intr_type = GPIO_INTR_DISABLE,
+    };
+    for (int i = 0; i < 4; i++)
+        cfg.pin_bit_mask |= (1ULL << motorPins[i]);
+    gpio_config(&cfg);
+
+    for (int i = 0; i < 4; i++)
+        gpio_set_level(motorPins[i], 0);
+}
 
 typedef struct {
     int in1;
