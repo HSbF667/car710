@@ -9,7 +9,7 @@ static const char *TAG = "control";
 static uint16_t trackValues[TRACK_CHANNEL_COUNT];
 static uint32_t tick;
 
-static const int motorDuty = (1 << MOTOR_LEDC_DUTY_RES) * 15 / 100;  /* 15% */
+static const int motorDuty = (1 << MOTOR_LEDC_DUTY_RES) * 25 / 100;  /* 25% */
 static const int halfCycleTicks = 500;  /* 500 × 10ms = 5s */
 
 void controlInit(void)

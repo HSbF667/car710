@@ -24,7 +24,7 @@
 #define MOTOR_LEDC_TIMER      LEDC_TIMER_0
 #define MOTOR_LEDC_MODE       LEDC_LOW_SPEED_MODE
 #define MOTOR_LEDC_DUTY_RES   LEDC_TIMER_10_BIT
-#define MOTOR_LEDC_FREQ       5000
+#define MOTOR_LEDC_FREQ       17000
 
 /* ==================== LED ==================== */
 #define LED_GPIO              22
