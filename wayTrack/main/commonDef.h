@@ -46,8 +46,8 @@
 #define ENC_LPF_ALPHA        0.1f  /* 一阶低通滤波系数 (0~1, 越小越平滑) */
 
 /* ==================== PID控制 ==================== */
-#define MOTOR_LEFT_ENABLE     0     /* 1=使能左轮闭环输出, 0=禁用 */
-#define MOTOR_RIGHT_ENABLE    0     /* 1=使能右轮闭环输出, 0=禁用 */
+#define MOTOR_LEFT_ENABLE     1     /* 1=使能左轮闭环输出, 0=禁用 */
+#define MOTOR_RIGHT_ENABLE    1     /* 1=使能右轮闭环输出, 0=禁用 */
 
 #define PID_LEFT_KP          0.3f  /* 左轮增量PID Kp */
 #define PID_LEFT_KI          0.02f /* 左轮增量PID Ki */
@@ -72,7 +72,8 @@
 #define TRACK_DIFF_RIGHT_SLIGHT   10    /* 00110 偏右(轻度) */
 #define TRACK_DIFF_RIGHT          20    /* 00010 偏右 */
 #define TRACK_DIFF_RIGHT_FAR      30    /* 00001 偏右(极限) */
-#define TRACK_DIFF_LOST           35    /* 00000 丢线差速(幅度), 符号由最后有值侧决定 */
+#define TRACK_DIFF_LOST           35    /* 00000 丢线(前态为边缘10000/00001), 大幅差速猛转 */
+#define TRACK_DIFF_LOST_NEAR      15    /* 00000 丢线(前态为普通偏移01100/01000/00110/00010), 小幅差速 */
 
 /* ==================== 数学宏 ==================== */
 #define range(x, min, max)    ((x) < (min) ? (min) : ((x) > (max) ? (max) : (x)))
