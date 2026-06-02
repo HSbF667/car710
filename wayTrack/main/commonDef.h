@@ -37,9 +37,6 @@
 #define ENC_B_A              18    /* 电机B 编码器A */
 #define ENC_B_B              19    /* 电机B 编码器B */
 
-#define ENC_A_UNIT           PCNT_UNIT_0
-#define ENC_B_UNIT           PCNT_UNIT_1
-
 /* ==================== 误差计算 ==================== */
 #define TRACK_ERROR_MIN       (-1000)
 #define TRACK_ERROR_MAX       (+1000)

@@ -15,10 +15,7 @@ void encoderInit(void)
         .flags = { .accum_count = 0 },
     };
 
-    unitCfg.hw = ENC_A_UNIT;
     pcnt_new_unit(&unitCfg, &pcntUnitA);
-
-    unitCfg.hw = ENC_B_UNIT;
     pcnt_new_unit(&unitCfg, &pcntUnitB);
 
     pcnt_chan_config_t chCfgA = {
@@ -30,8 +27,6 @@ void encoderInit(void)
     pcnt_new_channel(pcntUnitA, &chCfgA, &chA);
     pcnt_channel_set_edge_action(chA, PCNT_CHANNEL_EDGE_ACTION_INCREASE, PCNT_CHANNEL_EDGE_ACTION_HOLD);
     pcnt_channel_set_level_action(chA, PCNT_CHANNEL_LEVEL_ACTION_KEEP, PCNT_CHANNEL_LEVEL_ACTION_INVERSE);
-    pcnt_unit_add_watch_point(pcntUnitA, INT16_MAX);
-    pcnt_unit_add_watch_point(pcntUnitA, INT16_MIN);
 
     pcnt_chan_config_t chCfgB = {
         .edge_gpio_num = ENC_B_A,
@@ -42,8 +37,6 @@ void encoderInit(void)
     pcnt_new_channel(pcntUnitB, &chCfgB, &chB);
     pcnt_channel_set_edge_action(chB, PCNT_CHANNEL_EDGE_ACTION_INCREASE, PCNT_CHANNEL_EDGE_ACTION_HOLD);
     pcnt_channel_set_level_action(chB, PCNT_CHANNEL_LEVEL_ACTION_KEEP, PCNT_CHANNEL_LEVEL_ACTION_INVERSE);
-    pcnt_unit_add_watch_point(pcntUnitB, INT16_MAX);
-    pcnt_unit_add_watch_point(pcntUnitB, INT16_MIN);
 
     pcnt_unit_enable(pcntUnitA);
     pcnt_unit_enable(pcntUnitB);
@@ -57,7 +50,6 @@ void encoderInit(void)
 
 int16_t encoderReadAndClear(void)
 {
-    /* 返回两路编码器脉冲累加值并清零 */
     int pulseA = 0, pulseB = 0;
     pcnt_unit_get_count(pcntUnitA, &pulseA);
     pcnt_unit_get_count(pcntUnitB, &pulseB);
