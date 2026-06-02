@@ -1,5 +1,6 @@
 #include "encoder.h"
 #include "driver/pulse_cnt.h"
+#include "driver/gpio.h"
 #include "esp_log.h"
 
 static const char *TAG = "encoder";
@@ -8,6 +9,16 @@ static pcnt_unit_handle_t pcntUnitA, pcntUnitB;
 
 void encoderInit(void)
 {
+    gpio_config_t ioCfg = {
+        .pin_bit_mask = (1ULL << ENC_A_A) | (1ULL << ENC_A_B) |
+                        (1ULL << ENC_B_A) | (1ULL << ENC_B_B),
+        .mode = GPIO_MODE_INPUT,
+        .pull_up_en = GPIO_PULLUP_ENABLE,
+        .pull_down_en = GPIO_PULLDOWN_DISABLE,
+        .intr_type = GPIO_INTR_DISABLE,
+    };
+    gpio_config(&ioCfg);
+
     pcnt_unit_config_t unitCfg = {
         .low_limit = INT16_MIN,
         .high_limit = INT16_MAX,
