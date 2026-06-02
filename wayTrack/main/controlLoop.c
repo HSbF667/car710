@@ -91,12 +91,14 @@ void controlProcess(void)
 
     motorSet(leftDuty, rightDuty);
 
-    float jfData[7];
+    float jfData[9];
     for (int i = 0; i < TRACK_CHANNEL_COUNT; i++)
         jfData[i] = (float)sensor.state[i];   /* 5路施密特数字量 */
     jfData[5] = (float)leftDuty;              /* 左轮target */
     jfData[6] = (float)rightDuty;             /* 右轮target */
-    debugSendFrame(jfData, 7);
+    jfData[7] = lpfLeft.filteredValue;        /* 左轮实际速度 */
+    jfData[8] = lpfRight.filteredValue;       /* 右轮实际速度 */
+    debugSendFrame(jfData, 9);
 }
 
 void controlSetSpeed(float leftTarget, float rightTarget)
