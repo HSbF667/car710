@@ -31,6 +31,15 @@
 #define LED_GPIO              22
 #define LED_LEDC_CH           LEDC_CHANNEL_4
 
+/* ==================== 编码器(PCNT 脉冲计数) ==================== */
+#define ENC_A_A              16    /* 电机A 编码器A */
+#define ENC_A_B              17    /* 电机A 编码器B */
+#define ENC_B_A              18    /* 电机B 编码器A */
+#define ENC_B_B              19    /* 电机B 编码器B */
+
+#define ENC_A_UNIT           PCNT_UNIT_0
+#define ENC_B_UNIT           PCNT_UNIT_1
+
 /* ==================== 误差计算 ==================== */
 #define TRACK_ERROR_MIN       (-1000)
 #define TRACK_ERROR_MAX       (+1000)
@@ -43,6 +52,6 @@
 #define DEBUG_UART_NUM        UART_NUM_0
 #define DEBUG_UART_TX         UART_PIN_NO_CHANGE
 #define DEBUG_UART_BAUD       115200
-#define DEBUG_SEND_INTERVAL   10    /* 每N次controlProcess发送一次 (10ms × 10 = 100ms) */
+#define DEBUG_SEND_INTERVAL   1     /* 每N次controlProcess发送一次 (5ms × 1 = 5ms) */
 
 #endif /* _COMMON_DEF_H_ */
