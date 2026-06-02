@@ -1,0 +1,46 @@
+# AGENTS.md
+
+## 用户规则
+- 始终使用中文回复用户
+- 称呼用户为 **Hecate**
+- 每次完成代码修改后，自动审查并提交到仓库
+
+## 项目概述
+ESP32 5路光电管循迹小车，使用 ESP-IDF C 嵌入式开发。
+
+## 环境配置
+
+| 配置项 | 值 |
+|--------|-----|
+| ESP-IDF 版本 | v5.5.4 |
+| ESP-IDF 路径 | `D:\espIDF\v5.5.4\esp-idf` |
+| 目标芯片 | **ESP32** (原始版本，非 S3/C3) |
+| 串口 | COM6 |
+| 烧录方式 | UART (串口) |
+| 工具链 | esp-clang 16.0.1 (`D:\Espressif\tools\esp-clang\...`) |
+
+## 构建命令
+
+```bash
+# 设置目标芯片（在项目根目录执行）
+idf.py set-target esp32
+
+# 编译
+idf.py build
+
+# 烧录 + 监视
+idf.py flash monitor
+```
+
+## 项目结构约定
+- 使用标准 ESP-IDF 项目结构（`main/` 目录包含主程序、`CMakeLists.txt`、`Kconfig.projbuild` 等）
+- 编译产物在 `build/` 目录，已加入 `.gitignore`
+- clangd 通过 `build/compile_commands.json` 提供智能提示
+
+## 硬件接口（待补充）
+- 5路光电管循迹传感器引脚：[待Hecate提供]
+- 电机控制引脚：[待Hecate提供]
+
+## 注意事项
+- settings.json 中的 openocd 配置已设为 `board/esp32-wrover.cfg`，若使用不同调试器请调整
+- 已移除 MicroPython 相关配置，本工程仅使用 C/ESP-IDF
