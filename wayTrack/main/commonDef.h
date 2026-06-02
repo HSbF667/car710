@@ -60,11 +60,13 @@
 #define CTRL_STARTUP_DELAY   1000   /* 启动等待周期数 (2ms × 1000 = 2000ms) */
 
 /* ==================== 循迹速度控制 ==================== */
-/* 公式: leftDuty = TRACK_BASE_SPEED + DIFF/2, rightDuty = TRACK_BASE_SPEED - DIFF/2
- * DIFF>0→右转(左快右慢), DIFF<0→左转(左慢右快) */
-#define TRACK_BASE_SPEED          50    /* 共模转速(母线电压%) */
+/* 共模/差模为PID目标转速(脉冲/2ms), 经速度闭环输出PWM占空比
+ * leftTarget = TRACK_BASE_SPEED + DIFF/2, rightTarget = TRACK_BASE_SPEED - DIFF/2
+ * DIFF>0→右转(左快右慢), DIFF<0→左转(左慢右快)
+ * 编码器经取反后两轮前进均为正, PID两轮对称, 右轮不取反 */
+#define TRACK_BASE_SPEED          50    /* 共模目标转速(脉冲/2ms) */
 
-/* 状态枚举 → 差速, 位图: [s0][s1][s2][s3][s4] (1=黑/在线) */
+/* 状态枚举 → 差模目标转速, 位图: [s0][s1][s2][s3][s4] (1=黑/在线) */
 #define TRACK_DIFF_CENTER          0    /* 00100 正中 */
 #define TRACK_DIFF_LEFT_SLIGHT   -10    /* 01100 偏左(轻度) */
 #define TRACK_DIFF_LEFT          -20    /* 01000 偏左 */

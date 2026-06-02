@@ -64,7 +64,8 @@ void controlInit(void)
     prevRight = 0;
     startupTick = 0;
 
-    ESP_LOGI(TAG, "init done, track debug mode");
+    ESP_LOGI(TAG, "init done, PID closed-loop, L=%d R=%d, delay %dms",
+             MOTOR_LEFT_ENABLE, MOTOR_RIGHT_ENABLE, CTRL_STARTUP_DELAY * 2);
 }
 
 void controlProcess(void)
@@ -81,21 +82,35 @@ void controlProcess(void)
     lowPassFilter(&lpfLeft, (float)left);
     lowPassFilter(&lpfRight, (float)right);
 
-    startupTick++;
-
+    /* 循迹差速 → 左右轮PID目标转速(脉冲/2ms) */
     int16_t diff = trackSpeedFromState(sensor.state);
-    int16_t leftDuty  = startupTick >= CTRL_STARTUP_DELAY ? (int16_t)(TRACK_BASE_SPEED + diff / 2) : 0;
-    int16_t rightDuty = startupTick >= CTRL_STARTUP_DELAY ? (int16_t)(TRACK_BASE_SPEED - diff / 2) : 0;
-    leftDuty  = range(leftDuty,  -MOTOR_DUTY_MAX, MOTOR_DUTY_MAX);
-    rightDuty = range(rightDuty, -MOTOR_DUTY_MAX, MOTOR_DUTY_MAX);
+    float leftTarget  = (float)(TRACK_BASE_SPEED + diff / 2);
+    float rightTarget = (float)(TRACK_BASE_SPEED - diff / 2);
+
+    startupTick++;
+    bool active = startupTick >= CTRL_STARTUP_DELAY;
+    int16_t leftDuty = 0, rightDuty = 0;
+
+#if MOTOR_LEFT_ENABLE
+    pidSetTarget(&pidLeft, active ? leftTarget : 0.0f);
+    pidProcess(&pidLeft, lpfLeft.filteredValue);
+    pidLeft.controlValue = range(pidLeft.controlValue, -MOTOR_DUTY_MAX, MOTOR_DUTY_MAX);
+    leftDuty = (int16_t)pidLeft.controlValue;
+#endif
+#if MOTOR_RIGHT_ENABLE
+    pidSetTarget(&pidRight, active ? rightTarget : 0.0f);
+    pidProcess(&pidRight, lpfRight.filteredValue);
+    pidRight.controlValue = range(pidRight.controlValue, -MOTOR_DUTY_MAX, MOTOR_DUTY_MAX);
+    rightDuty = (int16_t)pidRight.controlValue;
+#endif
 
     motorSet(leftDuty, rightDuty);
 
     float jfData[9];
     for (int i = 0; i < TRACK_CHANNEL_COUNT; i++)
         jfData[i] = (float)sensor.state[i];   /* 5路施密特数字量 */
-    jfData[5] = (float)leftDuty;              /* 左轮target */
-    jfData[6] = (float)rightDuty;             /* 右轮target */
+    jfData[5] = (float)leftDuty;              /* 左轮PWM输出 */
+    jfData[6] = (float)rightDuty;             /* 右轮PWM输出 */
     jfData[7] = lpfLeft.filteredValue;        /* 左轮实际速度 */
     jfData[8] = lpfRight.filteredValue;       /* 右轮实际速度 */
     debugSendFrame(jfData, 9);
