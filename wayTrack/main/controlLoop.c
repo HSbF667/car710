@@ -81,13 +81,12 @@ void controlProcess(void)
 
     motorSet(leftDuty, rightDuty);
 
-    float jfData[7];
+    float jfData[10];
     for (int i = 0; i < TRACK_CHANNEL_COUNT; i++) {
-        jfData[i] = (float)sensor.state[i];
+        jfData[i]      = (float)trackValues[i];  /* 原始ADC值 */
+        jfData[i + 5]  = (float)sensor.state[i]; /* 施密特数字量 */
     }
-    jfData[5] = lpfLeft.filteredValue;
-    jfData[6] = lpfRight.filteredValue;
-    debugSendFrame(jfData, 7);
+    debugSendFrame(jfData, 10);
 
     /* 待Hecate填入: 循迹PID + 差速控制 */
 }
