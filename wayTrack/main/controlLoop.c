@@ -3,10 +3,12 @@
 #include "motor.h"
 #include "encoder.h"
 #include "debug.h"
+#include "lowPassFilter.h"
 #include "esp_log.h"
 
 static const char *TAG = "control";
 
+static LowPassFilterData lpfLeft, lpfRight;
 static int16_t prevLeft, prevRight;
 
 void controlInit(void)
@@ -16,9 +18,13 @@ void controlInit(void)
     encoderInit();
     debugInit();
     motorStop();
+
+    lowPassFilterInit(&lpfLeft, ENC_LPF_ALPHA);
+    lowPassFilterInit(&lpfRight, ENC_LPF_ALPHA);
     prevLeft = 0;
     prevRight = 0;
-    ESP_LOGI(TAG, "init done, encoder test 2ms");
+
+    ESP_LOGI(TAG, "init done, encoder+LPF 2ms");
 }
 
 void controlProcess(void)
@@ -37,9 +43,12 @@ void controlProcess(void)
         prevRight = right;
     }
 
+    lowPassFilter(&lpfLeft, (float)left);
+    lowPassFilter(&lpfRight, (float)right);
+
     float jfData[2];
-    jfData[0] = (float)left;
-    jfData[1] = (float)right;
+    jfData[0] = lpfLeft.filteredValue;
+    jfData[1] = lpfRight.filteredValue;
     debugSendFrame(jfData, 2);
 
     /* 待Hecate填入: trackCalcError + PID + motorSet */

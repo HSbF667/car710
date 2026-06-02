@@ -37,6 +37,7 @@
 #define ENC_B_A              18    /* 电机B 编码器A */
 #define ENC_B_B              19    /* 电机B 编码器B */
 #define ENC_SPIKE_LIMIT      100   /* 相邻两次读数差超过此值视为尖峰 */
+#define ENC_LPF_ALPHA        0.1f  /* 一阶低通滤波系数 (0~1, 越小越平滑) */
 
 /* ==================== 误差计算 ==================== */
 #define TRACK_ERROR_MIN       (-1000)
