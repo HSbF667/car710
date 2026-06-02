@@ -49,6 +49,6 @@
 #define DEBUG_UART_NUM        UART_NUM_0
 #define DEBUG_UART_TX         UART_PIN_NO_CHANGE
 #define DEBUG_UART_BAUD       115200
-#define DEBUG_SEND_INTERVAL   1     /* 每N次controlProcess发送一次 (5ms × 1 = 5ms) */
+#define DEBUG_SEND_INTERVAL   20    /* 每N次controlProcess发送一次 (5ms × 20 = 100ms) */
 
 #endif /* _COMMON_DEF_H_ */
