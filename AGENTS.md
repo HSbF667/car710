@@ -22,8 +22,8 @@ ESP32 5路光电管循迹小车，使用 ESP-IDF C 嵌入式开发。
 ## 构建命令
 
 ```bash
-# 设置目标芯片（在项目根目录执行）
-idf.py set-target esp32
+# 在 wayTrack/ 目录下执行所有 idf.py 命令
+# 目标芯片已由 idf.customExtraVars.IDF_TARGET 预设为 esp32
 
 # 编译
 idf.py build
@@ -33,9 +33,12 @@ idf.py flash monitor
 ```
 
 ## 项目结构约定
-- 使用标准 ESP-IDF 项目结构（`main/` 目录包含主程序、`CMakeLists.txt`、`Kconfig.projbuild` 等）
-- 编译产物在 `build/` 目录，已加入 `.gitignore`
-- clangd 通过 `build/compile_commands.json` 提供智能提示
+- **工程目录**: `wayTrack/`，标准 ESP-IDF 项目结构
+- 主程序入口: `wayTrack/main/main.c` → `app_main()`
+- Flash 配置: 2MB, DIO 模式, 40MHz
+- 分区方案: 单应用 `partitions_singleapp.csv` (无 OTA)
+- 监视波特率: 115200
+- 已编译过一次，clangd 通过 `wayTrack/build/compile_commands.json` 提供智能提示
 
 ## 硬件接口
 
