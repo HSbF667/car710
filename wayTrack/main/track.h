@@ -2,10 +2,21 @@
 #define _TRACK_H_
 
 #include "commonDef.h"
+#include "schmitt.h"
 #include <stdint.h>
 #include <stdbool.h>
 
+typedef struct
+{
+    SchmittTrigger ch[TRACK_CHANNEL_COUNT];
+    uint8_t state[TRACK_CHANNEL_COUNT];
+} TrackSensor;
+
 void trackInit(void);
+
+void trackSensorInit(TrackSensor *sensor);
+
+void trackSensorProcess(TrackSensor *sensor, const uint16_t values[TRACK_CHANNEL_COUNT]);
 
 void trackReadAll(uint16_t values[TRACK_CHANNEL_COUNT]);
 

@@ -14,6 +14,8 @@
 #define TRACK_PIN_3           32
 #define TRACK_PIN_4           35
 #define TRACK_PIN_5           34
+#define SCHMITT_UPPER         2000.0f /* 施密特上阈值(mV), 黑→白跳变点 */
+#define SCHMITT_LOWER         1200.0f /* 施密特下阈值(mV), 白→黑跳变点 */
 
 /* ==================== 电机(双路PWM, 非PWM脚输出高电平) ==================== */
 /* 正转: IN1=PWM调速, IN2=HIGH | 反转: IN1=HIGH, IN2=PWM调速 */

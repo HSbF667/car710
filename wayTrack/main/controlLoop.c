@@ -16,6 +16,7 @@ static PID pidLeft;
 static PID pidRight;
 #endif
 
+static TrackSensor sensor;
 static uint16_t trackValues[TRACK_CHANNEL_COUNT];
 static LowPassFilterData lpfLeft, lpfRight;
 static int16_t prevLeft, prevRight;
@@ -24,6 +25,7 @@ static uint32_t startupTick;
 void controlInit(void)
 {
     trackInit();
+    trackSensorInit(&sensor);
     motorInit();
     encoderInit();
     debugInit();
@@ -48,6 +50,7 @@ void controlInit(void)
 void controlProcess(void)
 {
     trackReadAll(trackValues);
+    trackSensorProcess(&sensor, trackValues);
     int16_t error = trackCalcError(trackValues);
 
     int16_t left = 0, right = 0;
@@ -63,32 +66,33 @@ void controlProcess(void)
     int16_t leftDuty = 0, rightDuty = 0;
 
 #if MOTOR_LEFT_ENABLE
-    if (startupTick >= CTRL_STARTUP_DELAY) {
-        pidProcess(&pidLeft, lpfLeft.filteredValue);
-        pidLeft.controlValue = range(pidLeft.controlValue, -MOTOR_DUTY_MAX, MOTOR_DUTY_MAX);
-        leftDuty = (int16_t)pidLeft.controlValue;
-    }
+    leftDuty = startupTick >= CTRL_STARTUP_DELAY
+        ? (pidProcess(&pidLeft, lpfLeft.filteredValue),
+           pidLeft.controlValue = range(pidLeft.controlValue, -MOTOR_DUTY_MAX, MOTOR_DUTY_MAX),
+           (int16_t)pidLeft.controlValue)
+        : 0;
 #endif
 #if MOTOR_RIGHT_ENABLE
-    if (startupTick >= CTRL_STARTUP_DELAY) {
-        pidProcess(&pidRight, lpfRight.filteredValue);
-        pidRight.controlValue = range(pidRight.controlValue, -MOTOR_DUTY_MAX, MOTOR_DUTY_MAX);
-        rightDuty = -(int16_t)pidRight.controlValue;
-    }
+    rightDuty = startupTick >= CTRL_STARTUP_DELAY
+        ? (pidProcess(&pidRight, lpfRight.filteredValue),
+           pidRight.controlValue = range(pidRight.controlValue, -MOTOR_DUTY_MAX, MOTOR_DUTY_MAX),
+           -(int16_t)pidRight.controlValue)
+        : 0;
 #endif
 
     motorSet(leftDuty, rightDuty);
 
-    float jfData[8];
-    jfData[0] = (float)trackValues[0];
-    jfData[1] = (float)trackValues[1];
-    jfData[2] = (float)trackValues[2];
-    jfData[3] = (float)trackValues[3];
-    jfData[4] = (float)trackValues[4];
-    jfData[5] = (float)error;
-    jfData[6] = lpfLeft.filteredValue;
-    jfData[7] = lpfRight.filteredValue;
-    debugSendFrame(jfData, 8);
+    float jfData[13];
+    for (int i = 0; i < TRACK_CHANNEL_COUNT; i++) {
+        jfData[i] = (float)trackValues[i];
+    }
+    for (int i = 0; i < TRACK_CHANNEL_COUNT; i++) {
+        jfData[5 + i] = (float)sensor.state[i];
+    }
+    jfData[10] = (float)error;
+    jfData[11] = lpfLeft.filteredValue;
+    jfData[12] = lpfRight.filteredValue;
+    debugSendFrame(jfData, 13);
 
     /* 待Hecate填入: 循迹PID + 差速控制 */
 }

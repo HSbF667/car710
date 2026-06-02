@@ -59,6 +59,23 @@ void trackInit(void)
     ESP_LOGI(TAG, "init done, cali: ADC1=%d ADC2=%d", caliValid[0], caliValid[1]);
 }
 
+void trackSensorInit(TrackSensor *sensor)
+{
+    for (int i = 0; i < TRACK_CHANNEL_COUNT; i++) {
+        schmittInit(&sensor->ch[i], SCHMITT_UPPER, SCHMITT_LOWER, 0);
+        sensor->state[i] = 0;
+    }
+    ESP_LOGI(TAG, "schmitt init: upper=%.0f lower=%.0f", SCHMITT_UPPER, SCHMITT_LOWER);
+}
+
+void trackSensorProcess(TrackSensor *sensor, const uint16_t values[TRACK_CHANNEL_COUNT])
+{
+    for (int i = 0; i < TRACK_CHANNEL_COUNT; i++) {
+        schmittProcess(&sensor->ch[i], (float)values[i]);
+        sensor->state[i] = sensor->ch[i].outputState;
+    }
+}
+
 void trackReadAll(uint16_t values[TRACK_CHANNEL_COUNT])
 {
     for (int i = 0; i < TRACK_CHANNEL_COUNT; i++) {
