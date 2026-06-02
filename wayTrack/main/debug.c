@@ -1,18 +1,35 @@
 #include "debug.h"
 #include "esp_log.h"
 #include "driver/uart.h"
+#include "commonDef.h"
+#include "hal/uart_types.h"
 #include <stdarg.h>
 #include <stdio.h>
 #include <string.h>
 
 static const char *TAG = "debug";
 
-#define DEBUG_UART_NUM     UART_NUM_0
-#define DEBUG_TX_BUF_SIZE  256
+#define JF_UART_NUM       DEBUG_UART_NUM
+#define JF_TX_BUF_SIZE    256
+#define JF_BAUD           115200
+
+static const uint8_t jfTail[4] = {0x00, 0x00, 0x80, 0x7F};
 
 void debugInit(void)
 {
-    ESP_LOGI(TAG, "init done");
+    uart_config_t uartCfg = {
+        .baud_rate = JF_BAUD,
+        .data_bits = UART_DATA_8_BITS,
+        .parity = UART_PARITY_DISABLE,
+        .stop_bits = UART_STOP_BITS_1,
+        .flow_ctrl = UART_HW_FLOWCTRL_DISABLE,
+        .source_clk = UART_SCLK_DEFAULT,
+    };
+    uart_driver_install(JF_UART_NUM, JF_TX_BUF_SIZE, 0, 0, NULL, 0);
+    uart_param_config(JF_UART_NUM, &uartCfg);
+    uart_set_pin(JF_UART_NUM, DEBUG_UART_TX, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE);
+
+    ESP_LOGI(TAG, "init done, UART%d TX=GPIO%d", JF_UART_NUM, DEBUG_UART_TX);
 }
 
 void debugLog(const char *fmt, ...)
@@ -25,28 +42,8 @@ void debugLog(const char *fmt, ...)
     ESP_LOGI(TAG, "%s", buf);
 }
 
-void debugSendRaw(const uint16_t *values, uint8_t count)
+void debugSendFrame(const float *data, uint8_t count)
 {
-    char line[128];
-    int pos = 0;
-
-    pos += snprintf(line + pos, sizeof(line) - pos, "ADC:");
-    for (uint8_t i = 0; i < count; i++) {
-        pos += snprintf(line + pos, sizeof(line) - pos,
-                        "%s%u", i == 0 ? " " : ",", values[i]);
-    }
-
-    printf("%s\r\n", line);
-    uart_write_bytes(DEBUG_UART_NUM, line, pos);
-    uart_write_bytes(DEBUG_UART_NUM, "\r\n", 2);
-}
-
-void debugSendFrame(const char *label, const float *data, uint8_t count)
-{
-    /* 待Hecate填入: JustFloat二进制格式数据帧发送 */
-    /* 参考格式: 0x00 0x00 0x80 0x7F 作为结束标记 */
-    ESP_LOGI(TAG, "frame[%s] %d floats", label, count);
-    for (uint8_t i = 0; i < count; i++) {
-        ESP_LOGI(TAG, "  [%d] %.4f", i, data[i]);
-    }
+    uart_write_bytes(JF_UART_NUM, (const char *)data, count * sizeof(float));
+    uart_write_bytes(JF_UART_NUM, (const char *)jfTail, sizeof(jfTail));
 }

@@ -22,9 +22,12 @@ void controlProcess(void)
 {
     trackReadAll(trackValues);
 
-    /* 每10×10ms=100ms发送一次原始值到上位机 */
     if (++tick % DEBUG_SEND_INTERVAL == 0) {
-        debugSendRaw(trackValues, TRACK_CHANNEL_COUNT);
+        float jfData[TRACK_CHANNEL_COUNT];
+        for (int i = 0; i < TRACK_CHANNEL_COUNT; i++) {
+            jfData[i] = (float)trackValues[i];    /* 原始ADC值或mV值 */
+        }
+        debugSendFrame(jfData, TRACK_CHANNEL_COUNT);
     }
 
     /* 待Hecate填入: trackCalcError + PID + motorSet */

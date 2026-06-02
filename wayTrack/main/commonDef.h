@@ -39,6 +39,9 @@
 #define absVal(x)             ((x) < 0 ? -(x) : (x))
 
 /* ==================== Debug ==================== */
+#define DEBUG_UART_NUM        UART_NUM_2
+#define DEBUG_UART_TX         4
+#define DEBUG_UART_BAUD       115200
 #define DEBUG_SEND_INTERVAL   10    /* 每N次controlProcess发送一次 (10ms × 10 = 100ms) */
 
 #endif /* _COMMON_DEF_H_ */
