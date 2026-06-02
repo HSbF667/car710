@@ -66,6 +66,6 @@ void encoderReadAndClear(int16_t *left, int16_t *right)
     pcnt_unit_get_count(pcntUnitB, &pulseB);
     pcnt_unit_clear_count(pcntUnitA);
     pcnt_unit_clear_count(pcntUnitB);
-    *right = -(int16_t)pulseA;
+    *right =  (int16_t)pulseA;
     *left  =  (int16_t)pulseB;
 }
