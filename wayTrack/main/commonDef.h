@@ -14,8 +14,11 @@
 #define TRACK_PIN_3           32
 #define TRACK_PIN_4           35
 #define TRACK_PIN_5           34
-#define SCHMITT_UPPER         2000.0f /* 施密特上阈值(mV), 黑→白跳变点 */
-#define SCHMITT_LOWER         1200.0f /* 施密特下阈值(mV), 白→黑跳变点 */
+
+/* 施密特阈值: raw 12bit计数(0~4095), 统一5路量纲. DB_12满量程~3100mV
+ * 初值 2640≈2000mV(黑→白), 1585≈1200mV(白→黑), 按实测黑白电压在debug流中微调 */
+#define SCHMITT_UPPER         2640.0f /* 施密特上阈值(raw计数), 黑→白跳变点 */
+#define SCHMITT_LOWER         1585.0f /* 施密特下阈值(raw计数), 白→黑跳变点 */
 
 /* ==================== 电机(双路PWM, 非PWM脚输出高电平) ==================== */
 /* 正转: IN1=PWM调速, IN2=HIGH | 反转: IN1=HIGH, IN2=PWM调速 */
