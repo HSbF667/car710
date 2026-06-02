@@ -5,7 +5,6 @@
 
 /* ==================== 光电管(ADC) ==================== */
 #define TRACK_CHANNEL_COUNT   5
-#define TRACK_ADC_UNIT        ADC_UNIT_1
 #define TRACK_ADC_ATTEN       ADC_ATTEN_DB_12
 #define TRACK_ADC_BITWIDTH    ADC_BITWIDTH_12
 
