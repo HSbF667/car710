@@ -23,4 +23,6 @@ void pidInit(PID *obj, float integralMax, float target, float kp, float ki, floa
 
 void pidProcess(PID *obj, float currentValue);
 
+void pidSetTarget(PID *obj, float target);
+
 #endif /* CODE_PID_H_ */

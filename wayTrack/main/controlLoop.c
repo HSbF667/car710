@@ -91,3 +91,13 @@ void controlProcess(void)
 
     /* 待Hecate填入: 循迹PID + 差速控制 */
 }
+
+void controlSetSpeed(float leftTarget, float rightTarget)
+{
+#if MOTOR_LEFT_ENABLE
+    pidSetTarget(&pidLeft, leftTarget);
+#endif
+#if MOTOR_RIGHT_ENABLE
+    pidSetTarget(&pidRight, rightTarget);
+#endif
+}

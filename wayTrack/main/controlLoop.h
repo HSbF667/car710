@@ -5,4 +5,6 @@ void controlInit(void);
 
 void controlProcess(void);
 
+void controlSetSpeed(float leftTarget, float rightTarget);
+
 #endif /* _CONTROL_LOOP_H_ */

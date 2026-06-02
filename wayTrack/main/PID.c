@@ -62,3 +62,8 @@ inline void pidProcess(PID *obj, float currentValue)
 {
     obj->process(obj, currentValue);
 }
+
+void pidSetTarget(PID *obj, float target)
+{
+    obj->expectedValue = target;
+}
