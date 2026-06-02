@@ -44,14 +44,16 @@
 #define MOTOR_RIGHT_ENABLE    0     /* 1=使能右轮闭环输出, 0=禁用 */
 
 #define PID_LEFT_KP          0.0f  /* 左轮增量PID Kp */
-#define PID_LEFT_KI          0.1f  /* 左轮增量PID Ki */
+#define PID_LEFT_KI          0.01f  /* 左轮增量PID Ki */
 #define PID_LEFT_KD          0.0f  /* 左轮增量PID Kd */
 #define PID_LEFT_TARGET      0.0f  /* 左轮目标速度(脉冲/2ms) */
 
 #define PID_RIGHT_KP         0.0f  /* 右轮增量PID Kp */
-#define PID_RIGHT_KI         0.1f  /* 右轮增量PID Ki */
+#define PID_RIGHT_KI         0.0f  /* 右轮增量PID Ki */
 #define PID_RIGHT_KD         0.0f  /* 右轮增量PID Kd */
 #define PID_RIGHT_TARGET     0.0f  /* 右轮目标速度(脉冲/2ms) */
+
+#define CTRL_STARTUP_DELAY   1000   /* 启动等待周期数 (2ms × 1000 = 2000ms) */
 
 /* ==================== 误差计算 ==================== */
 #define TRACK_ERROR_MIN       (-1000)

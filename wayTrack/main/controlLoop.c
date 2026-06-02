@@ -18,6 +18,8 @@ static PID pidRight;
 
 static LowPassFilterData lpfLeft, lpfRight;
 static int16_t prevLeft, prevRight;
+static uint32_t startupTick;
+static bool ctrlActive;
 
 void controlInit(void)
 {
@@ -38,8 +40,11 @@ void controlInit(void)
     lowPassFilterInit(&lpfRight, ENC_LPF_ALPHA);
     prevLeft = 0;
     prevRight = 0;
+    startupTick = 0;
+    ctrlActive = false;
 
-    ESP_LOGI(TAG, "init done, L=%d R=%d", MOTOR_LEFT_ENABLE, MOTOR_RIGHT_ENABLE);
+    ESP_LOGI(TAG, "init done, delay %dms, L=%d R=%d",
+             CTRL_STARTUP_DELAY * 2, MOTOR_LEFT_ENABLE, MOTOR_RIGHT_ENABLE);
 }
 
 void controlProcess(void)
@@ -67,14 +72,20 @@ void controlProcess(void)
     int maxDuty = (1 << MOTOR_LEDC_DUTY_RES) - 1;
     int16_t leftDuty = 0, rightDuty = 0;
 
+    if (++startupTick >= CTRL_STARTUP_DELAY) {
+        ctrlActive = true;
+    }
+
+    if (ctrlActive) {
 #if MOTOR_LEFT_ENABLE
-    pidProcess(&pidLeft, leftSpeed);
-    leftDuty = (int16_t)range(pidLeft.controlValue, -maxDuty, maxDuty);
+        pidProcess(&pidLeft, leftSpeed);
+        leftDuty = (int16_t)range(pidLeft.controlValue, -maxDuty, maxDuty);
 #endif
 #if MOTOR_RIGHT_ENABLE
-    pidProcess(&pidRight, rightSpeed);
-    rightDuty = (int16_t)range(pidRight.controlValue, -maxDuty, maxDuty);
+        pidProcess(&pidRight, rightSpeed);
+        rightDuty = (int16_t)range(pidRight.controlValue, -maxDuty, maxDuty);
 #endif
+    }
 
     motorSet(leftDuty, rightDuty);
 
