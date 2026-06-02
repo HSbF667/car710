@@ -17,8 +17,8 @@
 
 /* 施密特阈值: raw 12bit计数(0~4095), 统一5路量纲. DB_12满量程~3100mV
  * 初值 2640≈2000mV(黑→白), 1585≈1200mV(白→黑), 按实测黑白电压在debug流中微调 */
-#define SCHMITT_UPPER         2640.0f /* 施密特上阈值(raw计数), 黑→白跳变点 */
-#define SCHMITT_LOWER         1585.0f /* 施密特下阈值(raw计数), 白→黑跳变点 */
+#define SCHMITT_UPPER         1000.0f /* 施密特上阈值(raw计数), 黑→白跳变点 */
+#define SCHMITT_LOWER         400.0f /* 施密特下阈值(raw计数), 白→黑跳变点 */
 
 /* ==================== 电机(双路PWM, 非PWM脚输出高电平) ==================== */
 /* 正转: IN1=PWM调速, IN2=HIGH | 反转: IN1=HIGH, IN2=PWM调速 */
@@ -59,9 +59,20 @@
 
 #define CTRL_STARTUP_DELAY   1000   /* 启动等待周期数 (2ms × 1000 = 2000ms) */
 
-/* ==================== 误差计算 ==================== */
-#define TRACK_ERROR_MIN       (-1000)
-#define TRACK_ERROR_MAX       (+1000)
+/* ==================== 循迹速度控制 ==================== */
+/* 公式: leftDuty = TRACK_BASE_SPEED + DIFF/2, rightDuty = TRACK_BASE_SPEED - DIFF/2
+ * DIFF>0→右转(左快右慢), DIFF<0→左转(左慢右快) */
+#define TRACK_BASE_SPEED          50    /* 共模转速(母线电压%) */
+
+/* 状态枚举 → 差速, 位图: [s0][s1][s2][s3][s4] (1=黑/在线) */
+#define TRACK_DIFF_CENTER          0    /* 00100 正中 */
+#define TRACK_DIFF_LEFT_SLIGHT   -10    /* 01100 偏左(轻度) */
+#define TRACK_DIFF_LEFT          -20    /* 01000 偏左 */
+#define TRACK_DIFF_LEFT_FAR      -30    /* 10000 偏左(极限) */
+#define TRACK_DIFF_RIGHT_SLIGHT   10    /* 00110 偏右(轻度) */
+#define TRACK_DIFF_RIGHT          20    /* 00010 偏右 */
+#define TRACK_DIFF_RIGHT_FAR      30    /* 00001 偏右(极限) */
+#define TRACK_DIFF_LOST           35    /* 00000 丢线差速(幅度), 符号由最后有值侧决定 */
 
 /* ==================== 数学宏 ==================== */
 #define range(x, min, max)    ((x) < (min) ? (min) : ((x) > (max) ? (max) : (x)))

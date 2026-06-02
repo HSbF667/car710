@@ -22,6 +22,43 @@ static LowPassFilterData lpfLeft, lpfRight;
 static int16_t prevLeft, prevRight;
 static uint32_t startupTick;
 
+/* 丢线方向: 全0时用最后一次有值侧决定转向 */
+typedef enum {
+    TRACK_SIDE_NONE  = 0,
+    TRACK_SIDE_LEFT  = 1,
+    TRACK_SIDE_RIGHT = 2,
+} TrackSide;
+static TrackSide s_lastSide;
+
+/* 光电管5位状态 → 差速值. 位图: [s0][s1][s2][s3][s4] (1=黑/在线) */
+static int16_t trackSpeedFromState(const uint8_t state[TRACK_CHANNEL_COUNT])
+{
+    uint8_t bits = 0;
+    for (int i = 0; i < TRACK_CHANNEL_COUNT; i++)
+        bits |= (uint8_t)(state[i] ? 1 : 0) << (4 - i);
+
+    if (bits != 0) {
+        bits & 0x18 ? (s_lastSide = TRACK_SIDE_LEFT)  :
+        bits & 0x03 ? (s_lastSide = TRACK_SIDE_RIGHT) :
+        (void)0;
+    }
+
+    switch (bits) {
+        case 0b00100: return TRACK_DIFF_CENTER;
+        case 0b01100: return TRACK_DIFF_LEFT_SLIGHT;
+        case 0b01000: return TRACK_DIFF_LEFT;
+        case 0b10000: return TRACK_DIFF_LEFT_FAR;
+        case 0b00110: return TRACK_DIFF_RIGHT_SLIGHT;
+        case 0b00010: return TRACK_DIFF_RIGHT;
+        case 0b00001: return TRACK_DIFF_RIGHT_FAR;
+        case 0b00000:
+            return s_lastSide == TRACK_SIDE_LEFT  ? -TRACK_DIFF_LOST
+                 : s_lastSide == TRACK_SIDE_RIGHT ? +TRACK_DIFF_LOST
+                 : 0;
+        default: return 0;
+    }
+}
+
 void controlInit(void)
 {
     trackInit();
@@ -62,22 +99,12 @@ void controlProcess(void)
     lowPassFilter(&lpfRight, (float)right);
 
     startupTick++;
-    int16_t leftDuty = 0, rightDuty = 0;
 
-#if MOTOR_LEFT_ENABLE
-    if (startupTick >= CTRL_STARTUP_DELAY) {
-        pidProcess(&pidLeft, lpfLeft.filteredValue);
-        pidLeft.controlValue = range(pidLeft.controlValue, -MOTOR_DUTY_MAX, MOTOR_DUTY_MAX);
-        leftDuty = (int16_t)pidLeft.controlValue;
-    }
-#endif
-#if MOTOR_RIGHT_ENABLE
-    if (startupTick >= CTRL_STARTUP_DELAY) {
-        pidProcess(&pidRight, lpfRight.filteredValue);
-        pidRight.controlValue = range(pidRight.controlValue, -MOTOR_DUTY_MAX, MOTOR_DUTY_MAX);
-        rightDuty = -(int16_t)pidRight.controlValue;
-    }
-#endif
+    int16_t diff = trackSpeedFromState(sensor.state);
+    int16_t leftDuty  = startupTick >= CTRL_STARTUP_DELAY ? (int16_t)(TRACK_BASE_SPEED + diff / 2) : 0;
+    int16_t rightDuty = startupTick >= CTRL_STARTUP_DELAY ? (int16_t)(TRACK_BASE_SPEED - diff / 2) : 0;
+    leftDuty  = range(leftDuty,  -MOTOR_DUTY_MAX, MOTOR_DUTY_MAX);
+    rightDuty = range(rightDuty, -MOTOR_DUTY_MAX, MOTOR_DUTY_MAX);
 
     motorSet(leftDuty, rightDuty);
 
@@ -87,8 +114,6 @@ void controlProcess(void)
         jfData[i + 5]  = (float)sensor.state[i]; /* 施密特数字量 */
     }
     debugSendFrame(jfData, 10);
-
-    /* 待Hecate填入: 循迹PID + 差速控制 */
 }
 
 void controlSetSpeed(float leftTarget, float rightTarget)

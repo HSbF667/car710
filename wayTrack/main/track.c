@@ -65,13 +65,6 @@ void trackReadAll(uint16_t values[TRACK_CHANNEL_COUNT])
     adc_oneshot_read(adc1Handle, ADC_CHANNEL_6, &raw); values[4] = (uint16_t)raw;  /* GPIO 34 */
 }
 
-int16_t trackCalcError(const uint16_t values[TRACK_CHANNEL_COUNT])
-{
-    /* 待Hecate填入: 加权平均/插值算法计算位置误差 */
-    int16_t error = 0;
-    return error;
-}
-
 bool trackOnLine(const uint16_t values[TRACK_CHANNEL_COUNT], uint16_t threshold)
 {
     for (int i = 0; i < TRACK_CHANNEL_COUNT; i++) {
