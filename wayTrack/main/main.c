@@ -1,3 +1,4 @@
+#include <math.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "driver/ledc.h"
@@ -7,13 +8,32 @@
 #define MOTOR_A_IN2     13
 #define MOTOR_B_IN1     25
 #define MOTOR_B_IN2     14
+#define LED_GPIO        22
 
 #define LEDC_TIMER      LEDC_TIMER_0
 #define LEDC_MODE       LEDC_LOW_SPEED_MODE
 #define LEDC_DUTY_RES   LEDC_TIMER_10_BIT
 #define LEDC_FREQ       5000
+#define LEDC_LED_CH     LEDC_CHANNEL_4
 
 static const char *TAG = "motor";
+
+static void led_breathe_task(void *arg)
+{
+    uint32_t max_duty = (1 << LEDC_DUTY_RES) - 1;
+    float phase = 0.0f;
+
+    while (1) {
+        uint32_t duty = (uint32_t)((sinf(phase) + 1.0f) / 2.0f * max_duty);
+        ledc_set_duty(LEDC_MODE, LEDC_LED_CH, duty);
+        ledc_update_duty(LEDC_MODE, LEDC_LED_CH);
+        phase += 0.02f;
+        if (phase > 2.0f * M_PI) {
+            phase -= 2.0f * M_PI;
+        }
+        vTaskDelay(pdMS_TO_TICKS(10));
+    }
+}
 
 typedef struct {
     int in1;
@@ -83,6 +103,18 @@ void app_main(void)
 
     motor_init(&motor_a);
     motor_init(&motor_b);
+
+    ledc_channel_config_t led_ch_cfg = {
+        .gpio_num = LED_GPIO,
+        .speed_mode = LEDC_MODE,
+        .channel = LEDC_LED_CH,
+        .timer_sel = LEDC_TIMER,
+        .duty = 0,
+        .hpoint = 0,
+    };
+    ledc_channel_config(&led_ch_cfg);
+
+    xTaskCreate(led_breathe_task, "led_breathe", 2048, NULL, 5, NULL);
 
     int max_duty = (1 << LEDC_DUTY_RES) - 1;
     int speed = max_duty / 10;
