@@ -33,6 +33,11 @@
 #define MOTOR_LEDC_FREQ       17000
 #define MOTOR_DUTY_MAX        80     /* 输出占空比上限(母线电压%), 反逻辑: 80%母线→20%PWM */
 
+/* 旋向翻转: 左右电机镜像安装, 内部对该轮取反使"正duty=车体前进"语义统一
+ * 现象修复: 左正右反 → 右电机翻转后两轮同向前进 */
+#define MOTOR_A_INVERT        1     /* 电机A(右): 1=机械反装, 内部取反 */
+#define MOTOR_B_INVERT        0     /* 电机B(左): 旋向正确, 不翻转 */
+
 /* ==================== LED ==================== */
 #define LED_GPIO              22
 #define LED_LEDC_CH           LEDC_CHANNEL_4

@@ -11,11 +11,12 @@ typedef struct {
     int in2;
     ledc_channel_t chIn1;
     ledc_channel_t chIn2;
+    int invert;
 } motorInfo_t;
 
 static const motorInfo_t motorInfo[2] = {
-    {MOTOR_A_IN1, MOTOR_A_IN2, LEDC_CHANNEL_0, LEDC_CHANNEL_1},  /* 电机A (右) */
-    {MOTOR_B_IN1, MOTOR_B_IN2, LEDC_CHANNEL_2, LEDC_CHANNEL_3},  /* 电机B (左) */
+    {MOTOR_A_IN1, MOTOR_A_IN2, LEDC_CHANNEL_0, LEDC_CHANNEL_1, MOTOR_A_INVERT},  /* 电机A (右) */
+    {MOTOR_B_IN1, MOTOR_B_IN2, LEDC_CHANNEL_2, LEDC_CHANNEL_3, MOTOR_B_INVERT},  /* 电机B (左) */
 };
 
 void motorInit(void)
@@ -53,6 +54,9 @@ void motorInit(void)
 
 static void motorSetOne(const motorInfo_t *m, int16_t duty)
 {
+    if (m->invert) {
+        duty = -duty;
+    }
     int percent = range(absVal(duty), 0, MOTOR_DUTY_MAX);
     int pwmValue = maxDuty - (percent * maxDuty / 100);
 
