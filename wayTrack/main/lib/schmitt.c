@@ -1,8 +1,8 @@
-/*
- * schmitt.c
- *
- *  Created on: 20250718
- *  Author: Hecate
+/**
+ * @file    schmitt.c
+ * @author  Hecate
+ * @brief   通用施密特触发器实现 (双阈值迟滞比较)
+ * @date    20250718
  */
 #include "schmitt.h"
 

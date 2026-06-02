@@ -1,11 +1,11 @@
-/*
- * schmitt.h
- *
- *  Created on: 20250718
- *  Author: Hecate
+/**
+ * @file    schmitt.h
+ * @author  Hecate
+ * @brief   通用施密特触发器 (双阈值迟滞比较, 模拟量→数字量)
+ * @date    20250718
  */
-#ifndef CODE_SCHMITT_H_
-#define CODE_SCHMITT_H_
+#ifndef WAYTRACK_SCHMITT_H_
+#define WAYTRACK_SCHMITT_H_
 
 #include <stdint.h>
 
@@ -24,4 +24,4 @@ void schmittProcess(SchmittTrigger *obj, float inputValue);
 
 void schmittSetThresholds(SchmittTrigger *obj, float upperThresh, float lowerThresh);
 
-#endif /* CODE_SCHMITT_H_ */
+#endif /* WAYTRACK_SCHMITT_H_ */

@@ -1,5 +1,11 @@
-#ifndef _TRACK_H_
-#define _TRACK_H_
+/**
+ * @file    track.h
+ * @author  Hecate
+ * @brief   5路光电管循迹传感器接口 (ADC oneshot 采样 + 施密特数字化)
+ * @date    20260602
+ */
+#ifndef WAYTRACK_TRACK_H_
+#define WAYTRACK_TRACK_H_
 
 #include "commonDef.h"
 #include "schmitt.h"
@@ -22,4 +28,4 @@ void trackReadAll(uint16_t values[TRACK_CHANNEL_COUNT]);
 
 bool trackOnLine(const uint16_t values[TRACK_CHANNEL_COUNT], uint16_t threshold);
 
-#endif /* _TRACK_H_ */
+#endif /* WAYTRACK_TRACK_H_ */

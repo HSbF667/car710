@@ -1,3 +1,9 @@
+/**
+ * @file    debug.c
+ * @author  Hecate
+ * @brief   JustFloat 串口调试输出 (fwrite stdout VFS, 与 printf 同通道)
+ * @date    20260602
+ */
 #include "debug.h"
 #include "esp_log.h"
 #include <stdarg.h>

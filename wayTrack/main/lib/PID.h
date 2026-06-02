@@ -1,11 +1,11 @@
-/*
- * PID.h
- *
- * Created: 20241209
- * Author: Hecate
+/**
+ * @file    PID.h
+ * @author  Hecate
+ * @brief   通用 PID 控制器 (增量式/位置式, 函数指针运行时分派)
+ * @date    20241209
  */
-#ifndef CODE_PID_H_
-#define CODE_PID_H_
+#ifndef WAYTRACK_PID_H_
+#define WAYTRACK_PID_H_
 
 typedef struct PID
 {
@@ -25,4 +25,4 @@ void pidProcess(PID *obj, float currentValue);
 
 void pidSetTarget(PID *obj, float target);
 
-#endif /* CODE_PID_H_ */
+#endif /* WAYTRACK_PID_H_ */

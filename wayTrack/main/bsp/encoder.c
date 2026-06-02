@@ -1,3 +1,9 @@
+/**
+ * @file    encoder.c
+ * @author  Hecate
+ * @brief   正交编码器测速 (双 PCNT 单元, 右轮取反对齐电机前进方向)
+ * @date    20260602
+ */
 #include "encoder.h"
 #include "driver/pulse_cnt.h"
 #include "driver/gpio.h"

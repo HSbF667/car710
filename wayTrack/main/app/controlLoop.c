@@ -1,3 +1,9 @@
+/**
+ * @file    controlLoop.c
+ * @author  Hecate
+ * @brief   循迹控制主循环 (传感器状态机→差速→速度PID闭环→电机, 2ms周期)
+ * @date    20260602
+ */
 #include "controlLoop.h"
 #include "track.h"
 #include "motor.h"

@@ -1,8 +1,8 @@
-/*
- * PID.c
- *
- * Created: 20241209
- * Author: Hecate
+/**
+ * @file    PID.c
+ * @author  Hecate
+ * @brief   通用 PID 控制器实现 (增量式/位置式)
+ * @date    20241209
  */
 #include "PID.h"
 #include <math.h>

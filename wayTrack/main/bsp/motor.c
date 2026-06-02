@@ -1,3 +1,9 @@
+/**
+ * @file    motor.c
+ * @author  Hecate
+ * @brief   AT8236 双路PWM电机驱动 (4路LEDC, 反逻辑调速, 旋向翻转吸收机械镜像)
+ * @date    20260602
+ */
 #include "motor.h"
 #include "driver/ledc.h"
 #include "esp_log.h"

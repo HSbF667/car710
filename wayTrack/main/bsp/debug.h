@@ -1,5 +1,11 @@
-#ifndef _DEBUG_H_
-#define _DEBUG_H_
+/**
+ * @file    debug.h
+ * @author  Hecate
+ * @brief   JustFloat 串口调试输出接口 (stdout VFS, 二进制波形)
+ * @date    20260602
+ */
+#ifndef WAYTRACK_DEBUG_H_
+#define WAYTRACK_DEBUG_H_
 
 #include <stdint.h>
 
@@ -15,4 +21,4 @@ void debugLog(const char *fmt, ...);
  */
 void debugSendFrame(const float *data, uint8_t count);
 
-#endif /* _DEBUG_H_ */
+#endif /* WAYTRACK_DEBUG_H_ */

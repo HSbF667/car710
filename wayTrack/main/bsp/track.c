@@ -1,3 +1,9 @@
+/**
+ * @file    track.c
+ * @author  Hecate
+ * @brief   5路光电管循迹传感器 (ADC1+ADC2 oneshot 同步采样 + 施密特数字化)
+ * @date    20260602
+ */
 #include "track.h"
 #include "esp_adc/adc_oneshot.h"
 #include "esp_log.h"

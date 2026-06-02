@@ -1,11 +1,11 @@
-/*
- * lowPassFilter.h
- *
- *  Created: 20250319
- *  Author: Hecate
+/**
+ * @file    lowPassFilter.h
+ * @author  Hecate
+ * @brief   一阶低通滤波器 (指数加权移动平均)
+ * @date    20250319
  */
-#ifndef _LOWPASSFILTER_H_
-#define _LOWPASSFILTER_H_
+#ifndef WAYTRACK_LOW_PASS_FILTER_H_
+#define WAYTRACK_LOW_PASS_FILTER_H_
 
 #include <stdint.h>
 
@@ -21,4 +21,4 @@ void lowPassFilterInit(LowPassFilterData *obj, float alpha);
 
 void lowPassFilter(LowPassFilterData *obj, const float value);
 
-#endif /* _LOWPASSFILTER_H_ */
+#endif /* WAYTRACK_LOW_PASS_FILTER_H_ */

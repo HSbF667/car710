@@ -1,5 +1,11 @@
-#ifndef _COMMON_DEF_H_
-#define _COMMON_DEF_H_
+/**
+ * @file    commonDef.h
+ * @author  Hecate
+ * @brief   全局配置中心 (引脚映射 / PID参数 / 阈值 / 循迹差速表 / 数学宏)
+ * @date    20260602
+ */
+#ifndef WAYTRACK_COMMON_DEF_H_
+#define WAYTRACK_COMMON_DEF_H_
 
 #include <stdint.h>
 #include "hal/ledc_types.h"
@@ -69,16 +75,16 @@
  * leftTarget = TRACK_BASE_SPEED + DIFF/2, rightTarget = TRACK_BASE_SPEED - DIFF/2
  * DIFF>0→右转(左快右慢), DIFF<0→左转(左慢右快)
  * 编码器经取反后两轮前进均为正, PID两轮对称, 右轮不取反 */
-#define TRACK_BASE_SPEED          50    /* 共模目标转速(脉冲/2ms) */
+#define TRACK_BASE_SPEED          90    /* 共模目标转速(脉冲/2ms) */
 
 /* 状态枚举 → 差模目标转速, 位图: [s0][s1][s2][s3][s4] (1=黑/在线) */
 #define TRACK_DIFF_CENTER          0    /* 00100 正中 */
 #define TRACK_DIFF_LEFT_SLIGHT   -10    /* 01100 偏左(轻度) */
 #define TRACK_DIFF_LEFT          -20    /* 01000 偏左 */
-#define TRACK_DIFF_LEFT_FAR      -30    /* 10000 偏左(极限) */
+#define TRACK_DIFF_LEFT_FAR      -45    /* 10000 偏左(极限) */
 #define TRACK_DIFF_RIGHT_SLIGHT   10    /* 00110 偏右(轻度) */
 #define TRACK_DIFF_RIGHT          20    /* 00010 偏右 */
-#define TRACK_DIFF_RIGHT_FAR      30    /* 00001 偏右(极限) */
+#define TRACK_DIFF_RIGHT_FAR      45    /* 00001 偏右(极限) */
 
 /* ==================== 数学宏 ==================== */
 #define range(x, min, max)    ((x) < (min) ? (min) : ((x) > (max) ? (max) : (x)))
@@ -90,4 +96,4 @@
 #define DEBUG_UART_BAUD       115200
 #define DEBUG_SEND_INTERVAL   20    /* 每N次controlProcess发送一次 (5ms × 20 = 100ms) */
 
-#endif /* _COMMON_DEF_H_ */
+#endif /* WAYTRACK_COMMON_DEF_H_ */

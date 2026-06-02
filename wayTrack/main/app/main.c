@@ -1,3 +1,9 @@
+/**
+ * @file    main.c
+ * @author  Hecate
+ * @brief   应用入口 (上电安全锁存 → 控制初始化 → 创建控制/呼吸灯任务)
+ * @date    20260602
+ */
 #include <math.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
