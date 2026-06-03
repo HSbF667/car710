@@ -60,13 +60,13 @@
 #define MOTOR_LEFT_ENABLE     1     /* 1=使能左轮闭环输出, 0=禁用 */
 #define MOTOR_RIGHT_ENABLE    1     /* 1=使能右轮闭环输出, 0=禁用 */
 
-#define PID_LEFT_KP          0.3f  /* 左轮增量PID Kp */
-#define PID_LEFT_KI          0.02f /* 左轮增量PID Ki */
-#define PID_LEFT_KD          0.0f  /* 左轮增量PID Kd */
+#define PID_LEFT_KP          -0.3f  /* 左轮增量PID Kp */
+#define PID_LEFT_KI          -0.02f /* 左轮增量PID Ki */
+#define PID_LEFT_KD          -0.0f  /* 左轮增量PID Kd */
 
-#define PID_RIGHT_KP         0.3f  /* 右轮增量PID Kp */
-#define PID_RIGHT_KI         0.02f /* 右轮增量PID Ki */
-#define PID_RIGHT_KD         0.0f  /* 右轮增量PID Kd */
+#define PID_RIGHT_KP         -0.3f  /* 右轮增量PID Kp */
+#define PID_RIGHT_KI         -0.02f /* 右轮增量PID Ki */
+#define PID_RIGHT_KD         -0.0f  /* 右轮增量PID Kd */
 
 #define CTRL_STARTUP_DELAY   1000   /* 启动等待周期数 (2ms × 1000 = 2000ms) */
 
@@ -75,16 +75,18 @@
  * leftTarget = TRACK_BASE_SPEED + DIFF/2, rightTarget = TRACK_BASE_SPEED - DIFF/2
  * DIFF>0→右转(左快右慢), DIFF<0→左转(左慢右快)
  * 编码器经取反后两轮前进均为正, PID两轮对称, 右轮不取反 */
-#define TRACK_BASE_SPEED          90    /* 共模目标转速(脉冲/2ms) */
+#define TRACK_BASE_SPEED          80    /* 共模目标转速(脉冲/2ms) */
 
 /* 状态枚举 → 差模目标转速, 位图: [s0][s1][s2][s3][s4] (1=黑/在线) */
 #define TRACK_DIFF_CENTER          0    /* 00100 正中 */
-#define TRACK_DIFF_LEFT_SLIGHT   -10    /* 01100 偏左(轻度) */
-#define TRACK_DIFF_LEFT          -20    /* 01000 偏左 */
-#define TRACK_DIFF_LEFT_FAR      -45    /* 10000 偏左(极限) */
-#define TRACK_DIFF_RIGHT_SLIGHT   10    /* 00110 偏右(轻度) */
-#define TRACK_DIFF_RIGHT          20    /* 00010 偏右 */
-#define TRACK_DIFF_RIGHT_FAR      45    /* 00001 偏右(极限) */
+#define TRACK_DIFF_LEFT_SLIGHT   -24    /* 01100 偏左(轻度) */
+#define TRACK_DIFF_LEFT          -35    /* 01000 偏左 */
+#define TRACK_DIFF_LEFT_FAR      -65    /* 10000 偏左(极限) */
+#define TRACK_DIFF_LEFT_SHARP    -85    /* 仅最左传感器/脱线搜索 */
+#define TRACK_DIFF_RIGHT_SLIGHT   24   /* 00110 偏右(轻度) */
+#define TRACK_DIFF_RIGHT          35    /* 00010 偏右 */
+#define TRACK_DIFF_RIGHT_FAR      65    /* 00001 偏右(极限) */
+#define TRACK_DIFF_RIGHT_SHARP    85    /* 仅最右传感器/脱线搜索 */
 
 /* ==================== 数学宏 ==================== */
 #define range(x, min, max)    ((x) < (min) ? (min) : ((x) > (max) ? (max) : (x)))

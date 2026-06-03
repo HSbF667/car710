@@ -48,7 +48,8 @@ static uint32_t     startupTick;
  * 对每路检测到黑线的传感器计算加权质心偏移:
  *   s0(最左)权重-2, s1权重-1, s2权重0, s3权重+1, s4(最右)权重+2
  * centroid = sum(weight) / count, 连续映射到差速值
- * 全0 → 保持上次差速; 十字路口(11111)质心=0 → 直行 */
+ * 全0脱线 → 延续并放大上次转向方向以主动搜寻轨迹
+ * 十字路口(11111)质心=0 → 直行 */
 static int16_t trackSpeedFromState(uint8_t bits)
 {
     static int16_t lastDiff = 0;
@@ -61,18 +62,25 @@ static int16_t trackSpeedFromState(uint8_t bits)
         }
     }
 
-    if (count == 0) return lastDiff;
+    if (count == 0) {
+        /* 脱线: 沿上次方向放大转向, 主动搜寻轨迹 */
+        if (lastDiff > 0)      return TRACK_DIFF_RIGHT_SHARP;
+        else if (lastDiff < 0) return TRACK_DIFF_LEFT_SHARP;
+        else                   return lastDiff;
+    }
 
     float centroid = (float)sum / count;
     int16_t diff;
 
-    if (centroid < -1.5f)           diff = TRACK_DIFF_LEFT_FAR;
-    else if (centroid < -0.75f)     diff = TRACK_DIFF_LEFT;
-    else if (centroid < -0.25f)     diff = TRACK_DIFF_LEFT_SLIGHT;
-    else if (centroid > 1.5f)       diff = TRACK_DIFF_RIGHT_FAR;
-    else if (centroid > 0.75f)      diff = TRACK_DIFF_RIGHT;
-    else if (centroid > 0.25f)      diff = TRACK_DIFF_RIGHT_SLIGHT;
-    else                            diff = TRACK_DIFF_CENTER;
+    if (centroid <= -2.0f)             diff = TRACK_DIFF_LEFT_SHARP;
+    else if (centroid < -1.5f)         diff = TRACK_DIFF_LEFT_FAR;
+    else if (centroid < -0.75f)        diff = TRACK_DIFF_LEFT;
+    else if (centroid < -0.25f)        diff = TRACK_DIFF_LEFT_SLIGHT;
+    else if (centroid >= 2.0f)         diff = TRACK_DIFF_RIGHT_SHARP;
+    else if (centroid > 1.5f)          diff = TRACK_DIFF_RIGHT_FAR;
+    else if (centroid > 0.75f)         diff = TRACK_DIFF_RIGHT;
+    else if (centroid > 0.25f)         diff = TRACK_DIFF_RIGHT_SLIGHT;
+    else                               diff = TRACK_DIFF_CENTER;
 
     return lastDiff = diff;
 }
