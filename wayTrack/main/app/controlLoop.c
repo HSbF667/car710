@@ -45,12 +45,12 @@ static uint16_t          trackValues[TRACK_CHANNEL_COUNT];
 static uint32_t          startupTick;
 static LowPassFilterData diffLpf;
 
-/* 光电管5位状态位图 → 差速值 (加权和算法, 覆盖全部32种模式)
- * 每路传感器按偏离中心距离加权累加 (不除以数量):
- *   s0(最左)权重-4, s1权重-2, s2权重0, s3权重+2, s4(最右)权重+4
- * 加和越大 → 偏离越远 → 纠偏越强, 避免质心算法"多传感器反而减弱"的倒挂
- * 全0脱线 → 延续并放大上次转向方向以主动搜寻轨迹
- * 十字路口(11111)加和=0 → 直行 */
+/* 光电管5位状态位图 → 差速值 (质心算法, 覆盖全部32种模式)
+ * 每路传感器按偏离中心距离加权后取质心 (sum/count):
+ *   s0(最左)权重-2, s1权重-1, s2权重0, s3权重+1, s4(最右)权重+2
+ * 仅最外侧 (10000, centroid=-2.0) → SHARP; 两路外侧 (11000, centroid=-1.5) → FAR
+ * 以此实现"仅最左 > 两左"的递减梯度, 避免多传感器冲淡纠偏力度
+ * 全0脱线 → 延续并放大上次转向方向以主动搜寻轨迹 */
 static int16_t trackSpeedFromState(uint8_t bits)
 {
     static int16_t lastDiff = 0;
@@ -58,7 +58,7 @@ static int16_t trackSpeedFromState(uint8_t bits)
     int sum = 0, count = 0;
     for (int i = 0; i < TRACK_CHANNEL_COUNT; i++) {
         if (bits & (1 << (TRACK_CHANNEL_COUNT - 1 - i))) {
-            sum += (i - 2) * 2;  /* 权重: -4,-2,0,+2,+4 */
+            sum += (i - 2);
             count++;
         }
     }
@@ -70,15 +70,18 @@ static int16_t trackSpeedFromState(uint8_t bits)
         else                   return lastDiff;
     }
 
+    float centroid = (float)sum / count;
     int16_t diff;
 
-    if (sum <= -5)            diff = TRACK_DIFF_LEFT_SHARP;   /* -6: s0+s1 */
-    else if (sum <= -3)       diff = TRACK_DIFF_LEFT_FAR;     /* -4: s0 only */
-    else if (sum <= -1)       diff = TRACK_DIFF_LEFT_SLIGHT;  /* -2: s1/s1+s2 */
-    else if (sum >= 5)        diff = TRACK_DIFF_RIGHT_SHARP;  /* +6: s3+s4 */
-    else if (sum >= 3)        diff = TRACK_DIFF_RIGHT_FAR;    /* +4: s4 only */
-    else if (sum >= 1)        diff = TRACK_DIFF_RIGHT_SLIGHT; /* +2: s3/s2+s3 */
-    else                      diff = TRACK_DIFF_CENTER;       /* 0 */
+    if (centroid < -1.75f)           diff = TRACK_DIFF_LEFT_SHARP;   /* -2.00: s0 only */
+    else if (centroid < -1.25f)      diff = TRACK_DIFF_LEFT_FAR;     /* -1.50: s0+s1 */
+    else if (centroid < -0.75f)      diff = TRACK_DIFF_LEFT;         /* -1.00: s1/s0+s1+s2 */
+    else if (centroid < -0.25f)      diff = TRACK_DIFF_LEFT_SLIGHT;  /* -0.50: s1+s2 */
+    else if (centroid > 1.75f)       diff = TRACK_DIFF_RIGHT_SHARP;  /* +2.00: s4 only */
+    else if (centroid > 1.25f)       diff = TRACK_DIFF_RIGHT_FAR;    /* +1.50: s3+s4 */
+    else if (centroid > 0.75f)       diff = TRACK_DIFF_RIGHT;        /* +1.00: s3/s2+s3+s4 */
+    else if (centroid > 0.25f)       diff = TRACK_DIFF_RIGHT_SLIGHT; /* +0.50: s2+s3 */
+    else                             diff = TRACK_DIFF_CENTER;
 
     return lastDiff = diff;
 }
