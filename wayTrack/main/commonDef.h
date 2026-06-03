@@ -21,10 +21,18 @@
 #define TRACK_PIN_4           35
 #define TRACK_PIN_5           34
 
-/* 施密特阈值: raw 12bit计数(0~4095), 统一5路量纲. DB_12满量程~3100mV
- * 双阈值迟滞, 按实测黑白电平在 debug 流中微调, 当前 1000/400 */
-#define SCHMITT_UPPER         1000.0f /* 上阈值(raw): 越过判为"黑/在线"(1) */
-#define SCHMITT_LOWER         400.0f  /* 下阈值(raw): 跌破判为"白/离线"(0) */
+/* 施密特阈值: raw 12bit计数(0~4095), 每通道独立可调
+ * 双阈值迟滞, 越过上阈判为黑(1), 跌破下阈判为白(0) */
+#define SCHMITT_U0             100.0f  /* ch0(GPIO27) 上阈值 */
+#define SCHMITT_L0             50.0f   /* ch0(GPIO27) 下阈值 */
+#define SCHMITT_U1             100.0f  /* ch1(GPIO33) 上阈值 */
+#define SCHMITT_L1             50.0f   /* ch1(GPIO33) 下阈值 */
+#define SCHMITT_U2             100.0f  /* ch2(GPIO32) 上阈值 */
+#define SCHMITT_L2             50.0f   /* ch2(GPIO32) 下阈值 */
+#define SCHMITT_U3             100.0f  /* ch3(GPIO35) 上阈值 */
+#define SCHMITT_L3             50.0f   /* ch3(GPIO35) 下阈值 */
+#define SCHMITT_U4             100.0f  /* ch4(GPIO34) 上阈值 */
+#define SCHMITT_L4             50.0f   /* ch4(GPIO34) 下阈值 */
 
 /* ==================== 电机(双路PWM, 非PWM脚输出高电平) ==================== */
 /* 正转: IN1=PWM调速, IN2=HIGH | 反转: IN1=HIGH, IN2=PWM调速 */
@@ -75,21 +83,21 @@
  * leftTarget = TRACK_BASE_SPEED + DIFF/2, rightTarget = TRACK_BASE_SPEED - DIFF/2
  * DIFF>0→右转(左快右慢), DIFF<0→左转(左慢右快)
  * 编码器经取反后两轮前进均为正, PID两轮对称, 右轮不取反 */
-#define TRACK_BASE_SPEED          80    /* 共模目标转速(脉冲/2ms) */
+#define TRACK_BASE_SPEED          60   /* 共模目标转速(脉冲/2ms) */
 
 /* 状态枚举 → 差模目标转速, 位图: [s0][s1][s2][s3][s4] (1=黑/在线) */
 #define TRACK_DIFF_CENTER          0    /* 00100 正中 */
-#define TRACK_DIFF_LEFT_SLIGHT   -20    /* 01100 偏左(轻度) */
-#define TRACK_DIFF_LEFT          -28    /* 01000 偏左 */
-#define TRACK_DIFF_LEFT_FAR      -45    /* 10000 偏左(极限) */
-#define TRACK_DIFF_LEFT_SHARP    -65    /* 仅最左传感器/脱线搜索 */
-#define TRACK_DIFF_RIGHT_SLIGHT   20   /* 00110 偏右(轻度) */
-#define TRACK_DIFF_RIGHT          28    /* 00010 偏右 */
-#define TRACK_DIFF_RIGHT_FAR      45    /* 00001 偏右(极限) */
-#define TRACK_DIFF_RIGHT_SHARP    65    /* 仅最右传感器/脱线搜索 */
+#define TRACK_DIFF_LEFT_SLIGHT   -5    /* 01100 偏左(轻度) */
+#define TRACK_DIFF_LEFT          -15    /* 01000 偏左 */
+#define TRACK_DIFF_LEFT_FAR      -30    /* 10000 偏左(极限) */
+#define TRACK_DIFF_LEFT_SHARP    -55    /* 仅最左传感器/脱线搜索 */
+#define TRACK_DIFF_RIGHT_SLIGHT   5   /* 00110 偏右(轻度) */
+#define TRACK_DIFF_RIGHT          15    /* 00010 偏右 */
+#define TRACK_DIFF_RIGHT_FAR      30    /* 00001 偏右(极限) */
+#define TRACK_DIFF_RIGHT_SHARP    55    /* 仅最右传感器/脱线搜索 */
 
 /* diff 一阶低通滤波系数, 平滑差速输出跳变 */
-#define TRACK_DIFF_LPF_ALPHA    0.15f
+#define TRACK_DIFF_LPF_ALPHA    0.25f
 
 /* ==================== 数学宏 ==================== */
 #define range(x, min, max)    ((x) < (min) ? (min) : ((x) > (max) ? (max) : (x)))

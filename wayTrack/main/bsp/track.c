@@ -60,11 +60,22 @@ void trackInit(void)
 
 void trackSensorInit(TrackSensor *sensor)
 {
+    static const float schmittUpper[TRACK_CHANNEL_COUNT] = {
+        SCHMITT_U0, SCHMITT_U1, SCHMITT_U2, SCHMITT_U3, SCHMITT_U4,
+    };
+    static const float schmittLower[TRACK_CHANNEL_COUNT] = {
+        SCHMITT_L0, SCHMITT_L1, SCHMITT_L2, SCHMITT_L3, SCHMITT_L4,
+    };
+
     for (int i = 0; i < TRACK_CHANNEL_COUNT; i++) {
-        schmittInit(&sensor->ch[i], SCHMITT_UPPER, SCHMITT_LOWER, 0);
+        schmittInit(&sensor->ch[i], schmittUpper[i], schmittLower[i], 0);
         sensor->state[i] = 0;
     }
-    ESP_LOGI(TAG, "schmitt init: upper=%.0f lower=%.0f (raw)", SCHMITT_UPPER, SCHMITT_LOWER);
+    ESP_LOGI(TAG, "schmitt per-ch: U=%.0f/%.0f/%.0f/%.0f/%.0f L=%.0f/%.0f/%.0f/%.0f/%.0f",
+             schmittUpper[0], schmittUpper[1], schmittUpper[2],
+             schmittUpper[3], schmittUpper[4],
+             schmittLower[0], schmittLower[1], schmittLower[2],
+             schmittLower[3], schmittLower[4]);
 }
 
 void trackSensorProcess(TrackSensor *sensor, const uint16_t values[TRACK_CHANNEL_COUNT])
