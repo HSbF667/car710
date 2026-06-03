@@ -43,7 +43,6 @@ static WheelControl      wheels[WHEEL_COUNT];
 static TrackSensor       sensor;
 static uint16_t          trackValues[TRACK_CHANNEL_COUNT];
 static uint32_t          startupTick;
-static LowPassFilterData diffLpf;
 
 /* 光电管5位状态位图 → 差速值 (质心算法, 覆盖全部32种模式)
  * 每路传感器按偏离中心距离加权后取质心 (sum/count):
@@ -144,7 +143,6 @@ void controlInit(void)
         wheels[i].enable = wheelCfg[i].enable;
     }
     startupTick = 0;
-    lowPassFilterInit(&diffLpf, TRACK_DIFF_LPF_ALPHA);
 
     ESP_LOGI(TAG, "init done, PID closed-loop, L=%d R=%d, delay %dms",
              wheels[WHEEL_LEFT].enable, wheels[WHEEL_RIGHT].enable, CTRL_STARTUP_DELAY * 2);
@@ -162,12 +160,11 @@ void controlProcess(void)
     for (int i = 0; i < WHEEL_COUNT; i++)
         wheelMeasure(&wheels[i], raw[i]);
 
-    /* 3. 循迹差速 → LPF平滑 → 左右轮 PID 目标转速 (脉冲/2ms) */
+    /* 3. 循迹差速 → 左右轮 PID 目标转速 (脉冲/2ms) */
     int16_t diff = trackSpeedFromState(sensor.bits);
-    lowPassFilter(&diffLpf, (float)diff);
     float target[WHEEL_COUNT];
-    target[WHEEL_LEFT]  = (float)(TRACK_BASE_SPEED + diffLpf.filteredValue / 2);
-    target[WHEEL_RIGHT] = (float)(TRACK_BASE_SPEED - diffLpf.filteredValue / 2);
+    target[WHEEL_LEFT]  = (float)(TRACK_BASE_SPEED + diff / 2);
+    target[WHEEL_RIGHT] = (float)(TRACK_BASE_SPEED - diff / 2);
 
     /* 4. 启动延迟内目标置0, 延迟后激活闭环 */
     startupTick++;
