@@ -13,7 +13,6 @@
 #include "lowPassFilter.h"
 #include "PID.h"
 #include "esp_log.h"
-#include <stdio.h>
 #include <stdbool.h>
 
 static const char *TAG = "control";
@@ -113,17 +112,19 @@ static void wheelControl(WheelControl *w, float target, bool active)
     w->duty = (int16_t)w->pid.controlValue;
 }
 
-/* 组 9-float JustFloat 帧: 5路施密特 + 左右目标 + 左右实测 */
+/* 组 14-float JustFloat 帧: 5路施密特 + 左右目标 + 左右实测 + 5路ADC原始值 */
 static void buildDebugFrame(const float target[WHEEL_COUNT])
 {
-    float jf[9];
+    float jf[14];
     for (int i = 0; i < TRACK_CHANNEL_COUNT; i++)
         jf[i] = (float)sensor.state[i];
     jf[5] = target[WHEEL_LEFT];
     jf[6] = target[WHEEL_RIGHT];
     jf[7] = wheels[WHEEL_LEFT].lpf.filteredValue;
     jf[8] = wheels[WHEEL_RIGHT].lpf.filteredValue;
-    debugSendFrame(jf, 9);
+    for (int i = 0; i < TRACK_CHANNEL_COUNT; i++)
+        jf[9 + i] = (float)trackValues[i];
+    debugSendFrame(jf, 14);
 }
 
 void controlInit(void)
@@ -154,18 +155,6 @@ void controlProcess(void)
     /* 1. 采样光电管并数字化 */
     trackReadAll(trackValues);
     trackSensorProcess(&sensor, trackValues);
-
-    /* 1.5 打印5路原始ADC值 (每DEBUG_SEND_INTERVAL次打印一次) */
-    {
-        static uint32_t printCnt = 0;
-        if (++printCnt >= DEBUG_SEND_INTERVAL) {
-            printCnt = 0;
-            printf("ADC: %4u %4u %4u %4u %4u | bits: %02X | diff: %d\n",
-                   trackValues[0], trackValues[1], trackValues[2],
-                   trackValues[3], trackValues[4],
-                   sensor.bits, trackSpeedFromState(sensor.bits));
-        }
-    }
 
     /* 2. 读编码器增量 → 逐轮尖峰过滤 + 低通滤波 */
     int16_t raw[WHEEL_COUNT] = {0, 0};
