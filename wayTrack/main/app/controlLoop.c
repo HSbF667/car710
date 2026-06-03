@@ -13,6 +13,7 @@
 #include "lowPassFilter.h"
 #include "PID.h"
 #include "esp_log.h"
+#include <stdio.h>
 #include <stdbool.h>
 
 static const char *TAG = "control";
@@ -153,6 +154,18 @@ void controlProcess(void)
     /* 1. 采样光电管并数字化 */
     trackReadAll(trackValues);
     trackSensorProcess(&sensor, trackValues);
+
+    /* 1.5 打印5路原始ADC值 (每DEBUG_SEND_INTERVAL次打印一次) */
+    {
+        static uint32_t printCnt = 0;
+        if (++printCnt >= DEBUG_SEND_INTERVAL) {
+            printCnt = 0;
+            printf("ADC: %4u %4u %4u %4u %4u | bits: %02X | diff: %d\n",
+                   trackValues[0], trackValues[1], trackValues[2],
+                   trackValues[3], trackValues[4],
+                   sensor.bits, trackSpeedFromState(sensor.bits));
+        }
+    }
 
     /* 2. 读编码器增量 → 逐轮尖峰过滤 + 低通滤波 */
     int16_t raw[WHEEL_COUNT] = {0, 0};
