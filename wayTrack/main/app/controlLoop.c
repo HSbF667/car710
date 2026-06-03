@@ -44,21 +44,37 @@ static TrackSensor  sensor;
 static uint16_t     trackValues[TRACK_CHANNEL_COUNT];
 static uint32_t     startupTick;
 
-/* 光电管5位状态位图 → 差速值. bits: [s0][s1][s2][s3][s4] (1=黑/在线)
- * 全0及未枚举状态 → 沿用上一次已知状态的差速, 直到回到已知状态 */
+/* 光电管5位状态位图 → 差速值 (质心算法, 覆盖全部32种模式)
+ * 对每路检测到黑线的传感器计算加权质心偏移:
+ *   s0(最左)权重-2, s1权重-1, s2权重0, s3权重+1, s4(最右)权重+2
+ * centroid = sum(weight) / count, 连续映射到差速值
+ * 全0 → 保持上次差速; 十字路口(11111)质心=0 → 直行 */
 static int16_t trackSpeedFromState(uint8_t bits)
 {
     static int16_t lastDiff = 0;
-    switch (bits) {
-        case 0b00100: return lastDiff = TRACK_DIFF_CENTER;
-        case 0b01100: return lastDiff = TRACK_DIFF_LEFT_SLIGHT;
-        case 0b01000: return lastDiff = TRACK_DIFF_LEFT;
-        case 0b10000: return lastDiff = TRACK_DIFF_LEFT_FAR;
-        case 0b00110: return lastDiff = TRACK_DIFF_RIGHT_SLIGHT;
-        case 0b00010: return lastDiff = TRACK_DIFF_RIGHT;
-        case 0b00001: return lastDiff = TRACK_DIFF_RIGHT_FAR;
-        default: return lastDiff;
+
+    int sum = 0, count = 0;
+    for (int i = 0; i < TRACK_CHANNEL_COUNT; i++) {
+        if (bits & (1 << (TRACK_CHANNEL_COUNT - 1 - i))) {
+            sum += (i - 2);
+            count++;
+        }
     }
+
+    if (count == 0) return lastDiff;
+
+    float centroid = (float)sum / count;
+    int16_t diff;
+
+    if (centroid < -1.5f)           diff = TRACK_DIFF_LEFT_FAR;
+    else if (centroid < -0.75f)     diff = TRACK_DIFF_LEFT;
+    else if (centroid < -0.25f)     diff = TRACK_DIFF_LEFT_SLIGHT;
+    else if (centroid > 1.5f)       diff = TRACK_DIFF_RIGHT_FAR;
+    else if (centroid > 0.75f)      diff = TRACK_DIFF_RIGHT;
+    else if (centroid > 0.25f)      diff = TRACK_DIFF_RIGHT_SLIGHT;
+    else                            diff = TRACK_DIFF_CENTER;
+
+    return lastDiff = diff;
 }
 
 /* 尖峰过滤: 增量突变超限则丢弃, 沿用上次值; 否则更新并返回 */
