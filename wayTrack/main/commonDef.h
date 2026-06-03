@@ -79,14 +79,17 @@
 
 /* 状态枚举 → 差模目标转速, 位图: [s0][s1][s2][s3][s4] (1=黑/在线) */
 #define TRACK_DIFF_CENTER          0    /* 00100 正中 */
-#define TRACK_DIFF_LEFT_SLIGHT   -24    /* 01100 偏左(轻度) */
-#define TRACK_DIFF_LEFT          -35    /* 01000 偏左 */
-#define TRACK_DIFF_LEFT_FAR      -65    /* 10000 偏左(极限) */
-#define TRACK_DIFF_LEFT_SHARP    -85    /* 仅最左传感器/脱线搜索 */
-#define TRACK_DIFF_RIGHT_SLIGHT   24   /* 00110 偏右(轻度) */
-#define TRACK_DIFF_RIGHT          35    /* 00010 偏右 */
-#define TRACK_DIFF_RIGHT_FAR      65    /* 00001 偏右(极限) */
-#define TRACK_DIFF_RIGHT_SHARP    85    /* 仅最右传感器/脱线搜索 */
+#define TRACK_DIFF_LEFT_SLIGHT   -20    /* 01100 偏左(轻度) */
+#define TRACK_DIFF_LEFT          -28    /* 01000 偏左 */
+#define TRACK_DIFF_LEFT_FAR      -45    /* 10000 偏左(极限) */
+#define TRACK_DIFF_LEFT_SHARP    -65    /* 仅最左传感器/脱线搜索 */
+#define TRACK_DIFF_RIGHT_SLIGHT   20   /* 00110 偏右(轻度) */
+#define TRACK_DIFF_RIGHT          28    /* 00010 偏右 */
+#define TRACK_DIFF_RIGHT_FAR      45    /* 00001 偏右(极限) */
+#define TRACK_DIFF_RIGHT_SHARP    65    /* 仅最右传感器/脱线搜索 */
+
+/* diff 一阶低通滤波系数, 平滑差速输出跳变 */
+#define TRACK_DIFF_LPF_ALPHA    0.15f
 
 /* ==================== 数学宏 ==================== */
 #define range(x, min, max)    ((x) < (min) ? (min) : ((x) > (max) ? (max) : (x)))
