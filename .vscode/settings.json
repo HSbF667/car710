@@ -1,6 +1,6 @@
 {
   "idf.extensionActivationMode": "always",
-  "idf.currentSetup": "D:\\espIDF\\v5.5.4\\esp-idf",
+  "idf.currentSetup": "D:\\esp-idf\\v5.5.4\\esp-idf",
   "idf.customExtraVars": {
     "IDF_TARGET": "esp32"
   },
@@ -13,6 +13,6 @@
   "clangd.arguments": [
     "--background-index",
     "--query-driver=**",
-    "--compile-commands-dir=d:\\car\\espCode\\cCode\\build"
+    "--compile-commands-dir=wayTrack\\build"
   ]
 }

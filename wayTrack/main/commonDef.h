@@ -23,16 +23,16 @@
 
 /* 施密特阈值: raw 12bit计数(0~4095), 每通道独立可调
  * 双阈值迟滞, 越过上阈判为黑(1), 跌破下阈判为白(0) */
-#define SCHMITT_U0             100.0f  /* ch0(GPIO27) 上阈值 */
-#define SCHMITT_L0             50.0f   /* ch0(GPIO27) 下阈值 */
-#define SCHMITT_U1             100.0f  /* ch1(GPIO33) 上阈值 */
-#define SCHMITT_L1             50.0f   /* ch1(GPIO33) 下阈值 */
-#define SCHMITT_U2             100.0f  /* ch2(GPIO32) 上阈值 */
-#define SCHMITT_L2             50.0f   /* ch2(GPIO32) 下阈值 */
-#define SCHMITT_U3             100.0f  /* ch3(GPIO35) 上阈值 */
-#define SCHMITT_L3             50.0f   /* ch3(GPIO35) 下阈值 */
-#define SCHMITT_U4             100.0f  /* ch4(GPIO34) 上阈值 */
-#define SCHMITT_L4             50.0f   /* ch4(GPIO34) 下阈值 */
+#define SCHMITT_U0             140.0f  /* ch0(GPIO27) 上阈值 */
+#define SCHMITT_L0             100.0f   /* ch0(GPIO27) 下阈值 */
+#define SCHMITT_U1             130.0f  /* ch1(GPIO33) 上阈值 */
+#define SCHMITT_L1             100.0f   /* ch1(GPIO33) 下阈值 */
+#define SCHMITT_U2             110.0f  /* ch2(GPIO32) 上阈值 */
+#define SCHMITT_L2             80.0f   /* ch2(GPIO32) 下阈值 */
+#define SCHMITT_U3             110.0f  /* ch3(GPIO35) 上阈值 */
+#define SCHMITT_L3             80.0f   /* ch3(GPIO35) 下阈值 */
+#define SCHMITT_U4             90.0f  /* ch4(GPIO34) 上阈值 */
+#define SCHMITT_L4             60.0f   /* ch4(GPIO34) 下阈值 */
 
 /* ==================== 电机(双路PWM, 非PWM脚输出高电平) ==================== */
 /* 正转: IN1=PWM调速, IN2=HIGH | 反转: IN1=HIGH, IN2=PWM调速 */
@@ -79,22 +79,34 @@
 #define CTRL_STARTUP_DELAY   1000   /* 启动等待周期数 (2ms × 1000 = 2000ms) */
 
 /* ==================== 循迹速度控制 ==================== */
-/* 共模/差模为PID目标转速(脉冲/2ms), 经速度闭环输出PWM占空比
- * leftTarget = TRACK_BASE_SPEED + DIFF/2, rightTarget = TRACK_BASE_SPEED - DIFF/2
- * DIFF>0→右转(左快右慢), DIFF<0→左转(左慢右快)
- * 编码器经取反后两轮前进均为正, PID两轮对称, 右轮不取反 */
-#define TRACK_BASE_SPEED          60   /* 共模目标转速(脉冲/2ms) */
+#define TRACK_BASE_SPEED          190 /* 共模目标转速(脉冲/2ms) */
 
-/* 状态枚举 → 差模目标转速, 位图: [s0][s1][s2][s3][s4] (1=黑/在线) */
-#define TRACK_DIFF_CENTER          0    /* 00100 正中 */
-#define TRACK_DIFF_LEFT_SLIGHT   -5    /* 01100 偏左(轻度) */
-#define TRACK_DIFF_LEFT          -15    /* 01000 偏左 */
-#define TRACK_DIFF_LEFT_FAR      -30    /* 10000 偏左(极限) */
-#define TRACK_DIFF_LEFT_SHARP    -55    /* 仅最左传感器/脱线搜索 */
-#define TRACK_DIFF_RIGHT_SLIGHT   5   /* 00110 偏右(轻度) */
-#define TRACK_DIFF_RIGHT          15    /* 00010 偏右 */
-#define TRACK_DIFF_RIGHT_FAR      30    /* 00001 偏右(极限) */
-#define TRACK_DIFF_RIGHT_SHARP    55    /* 仅最右传感器/脱线搜索 */
+/* 差模目标转速 — 质心(centroid)区间映射, 配合 controlLoop.c:trackSpeedFromState
+ *
+ * 正向 = 右转 (左轮加速/右轮减速), 负向 = 左转, 绝对值越大转弯越猛
+ * 目标转速: leftTarget  = BASE_SPEED + DIFF/2
+ *            rightTarget = BASE_SPEED - DIFF/2
+ *
+ *                            centroid  典型传感器位图     当前值
+ * TRACK_DIFF_LEFT_SHARP   →  < -1.75   10000 (仅s0)      -190   最猛左转: 仅最外侧传感器/脱线搜寻
+ * TRACK_DIFF_LEFT_FAR     → < -1.25    11000 (s0+s1)     -135   强左转:   两路外侧同时检测到
+ * TRACK_DIFF_LEFT         → < -0.75    01000 (仅s1)       -88   中左转:   单路内侧检测到
+ * TRACK_DIFF_LEFT_SLIGHT  → < -0.25    01100 (s1+s2)      -73   微左转:   内侧+中间检测到
+ * TRACK_DIFF_CENTER       → [-0.25,+0.25]  00100 (仅s2)    0   直行
+ * TRACK_DIFF_RIGHT_SLIGHT → > +0.25    00110 (s2+s3)      +73   微右转
+ * TRACK_DIFF_RIGHT        → > +0.75    00010 (仅s3)       +88   中右转
+ * TRACK_DIFF_RIGHT_FAR    → > +1.25    00011 (s3+s4)     +135   强右转
+ * TRACK_DIFF_RIGHT_SHARP  → > +1.75    00001 (仅s4)      +190   最猛右转: 仅最外侧传感器/脱线搜寻 */
+
+#define TRACK_DIFF_CENTER          0
+#define TRACK_DIFF_LEFT_SLIGHT   -73
+#define TRACK_DIFF_LEFT          -88
+#define TRACK_DIFF_LEFT_FAR      -135
+#define TRACK_DIFF_LEFT_SHARP    -195
+#define TRACK_DIFF_RIGHT_SLIGHT   73
+#define TRACK_DIFF_RIGHT          88
+#define TRACK_DIFF_RIGHT_FAR      135
+#define TRACK_DIFF_RIGHT_SHARP    195
 
 /* diff 一阶低通滤波系数, 平滑差速输出跳变 */
 #define TRACK_DIFF_LPF_ALPHA    0.25f

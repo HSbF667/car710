@@ -1,0 +1,21 @@
+{
+  "folders": [
+    {
+      "name": "wayTrack",
+      "path": "wayTrack"
+    }
+  ],
+  "settings": {
+    "idf.extensionActivationMode": "always",
+    "idf.currentSetup": "D:\\esp-idf\\v5.5.4\\esp-idf",
+    "idf.customExtraVars": {
+      "IDF_TARGET": "esp32"
+    },
+    "idf.flashType": "UART",
+    "idf.portWin": "COM6",
+    "idf.openOcdConfigs": [
+      "board/esp32-wrover.cfg"
+    ],
+    "clangd.path": "C:\\Espressif\\tools\\esp-clang\\esp-19.1.2_20250312\\esp-clang\\bin\\clangd.exe"
+  }
+}
