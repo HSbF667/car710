@@ -78,10 +78,10 @@
 
 #define CTRL_STARTUP_DELAY   1000   /* 启动等待周期数 (2ms × 1000 = 2000ms) */
 
-/* ==================== 循迹速度控制 ==================== */
-#define TRACK_BASE_SPEED          190 /* 共模目标转速(脉冲/2ms) */
+/* ==================== 循迹目标速度 ==================== */
+#define TRACK_BASE_SPEED          100 /* 共模目标转速(脉冲/2ms) */
 
-/* 差模目标转速 — 质心(centroid)区间映射, 配合 controlLoop.c:trackSpeedFromState
+/* 差模速度表: 由 controlLoop.c 中的传感器质心区间选择
  *
  * 正向 = 右转 (左轮加速/右轮减速), 负向 = 左转, 绝对值越大转弯越猛
  * 目标转速: leftTarget  = BASE_SPEED + DIFF/2
@@ -119,6 +119,6 @@
 #define DEBUG_UART_NUM        UART_NUM_0
 #define DEBUG_UART_TX         UART_PIN_NO_CHANGE
 #define DEBUG_UART_BAUD       115200
-#define DEBUG_SEND_INTERVAL   20    /* 每N次controlProcess发送一次 (5ms × 20 = 100ms) */
+#define DEBUG_SEND_INTERVAL   20    /* 每N次controlProcess发送一次 (2ms × 20 = 40ms) */
 
 #endif /* WAYTRACK_COMMON_DEF_H_ */

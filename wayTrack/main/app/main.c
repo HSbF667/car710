@@ -1,23 +1,27 @@
 /**
  * @file    main.c
  * @author  Hecate
- * @brief   应用入口 (上电安全锁存 → 控制初始化 → 创建控制/呼吸灯任务)
+ * @brief   应用入口: 安全锁存、控制初始化、任务启动
  * @date    20260602
  */
 #include <math.h>
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 #include "driver/ledc.h"
-#include "esp_log.h"
 #include "commonDef.h"
 #include "motor.h"
 #include "controlLoop.h"
 
-static const char *TAG = "main";
+static void ledSetDuty(uint32_t duty)
+{
+    ledc_set_duty(MOTOR_LEDC_MODE, LED_LEDC_CH, duty);
+    ledc_update_duty(MOTOR_LEDC_MODE, LED_LEDC_CH);
+}
 
 static void ledBreatheTask(void *arg)
 {
-    uint32_t maxDuty = (1 << MOTOR_LEDC_DUTY_RES) - 1;
+    const uint32_t maxDuty = (1 << MOTOR_LEDC_DUTY_RES) - 1;
+    const float phaseStep = 0.02f;
     float phase = 0.0f;
 
     ledc_channel_config_t ledChCfg = {
@@ -32,9 +36,9 @@ static void ledBreatheTask(void *arg)
 
     while (1) {
         uint32_t duty = (uint32_t)((sinf(phase) + 1.0f) / 2.0f * maxDuty);
-        ledc_set_duty(MOTOR_LEDC_MODE, LED_LEDC_CH, duty);
-        ledc_update_duty(MOTOR_LEDC_MODE, LED_LEDC_CH);
-        phase += 0.02f;
+        ledSetDuty(duty);
+
+        phase += phaseStep;
         if (phase > 2.0f * M_PI) {
             phase -= 2.0f * M_PI;
         }
@@ -44,8 +48,8 @@ static void ledBreatheTask(void *arg)
 
 static void controlTask(void *arg)
 {
-    TickType_t lastWake = xTaskGetTickCount();
     const TickType_t period = pdMS_TO_TICKS(2);
+    TickType_t lastWake = xTaskGetTickCount();
 
     while (1) {
         controlProcess();
@@ -56,8 +60,6 @@ static void controlTask(void *arg)
 void app_main(void)
 {
     motorSafeLock();
-
-    ESP_LOGI(TAG, "wayTrack starting");
 
     controlInit();
 
